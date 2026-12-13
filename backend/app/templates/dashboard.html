@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evidra · {{ page }}</title><link rel="stylesheet" href="/static/dashboard.css"></head>
+<body><div class="shell"><aside><a class="brand" href="/"><b>◇</b> EVIDR<span>A</span></a><small>FORENSIC INTELLIGENCE</small><nav>{% for item, path, icon in nav %}<a class="{% if page == item %}active{% endif %}" href="{{ path }}"><i>{{ icon }}</i>{{ item }}</a>{% endfor %}</nav><div class="user"><b>ZI</b><div>Zuha Imran<small>Lead investigator</small></div></div></aside><main><header><span>LIVE SYSTEM / EVIDENCE ENVIRONMENT</span><form class="search"><input placeholder="Search cases, evidence, people"></form><a href="/docs">API docs ↗</a></header><section class="content">{% if message %}<div class="notice">{{ message }}</div>{% endif %}{% block content %}{% endblock %}</section></main></div></body>
+</html>

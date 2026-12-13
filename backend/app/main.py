@@ -1,16 +1,23 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Response, status
+from fastapi import FastAPI, Form, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 
 from .models import model_registry, predict
-from .schemas import AIInsight, Activity, AnalysisResult, Case, CaseCreate, CaseStatus, CaseUpdate, DashboardSummary, Evidence, EvidenceCreate, ModelInfo, ModelScoreRequest
+from .schemas import AIInsight, Activity, AnalysisResult, Case, CaseCreate, CaseStatus, CaseUpdate, DashboardSummary, Evidence, EvidenceCreate, ModelInfo, ModelScoreRequest, Priority
 from .store import store
 
 app = FastAPI(title="Evidra Forensics API", version="0.1.0", description="Digital-forensics case, evidence, and AI-intelligence service.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+APP_DIR = Path(__file__).resolve().parent
+templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
+app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 
 
 def require_case(case_id: str) -> Case:
@@ -18,6 +25,51 @@ def require_case(case_id: str) -> Case:
     if not case:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case {case_id} was not found")
     return case
+
+
+WEB_NAV = [("Overview", "/", "▦"), ("Cases", "/cases", "▣"), ("Evidence", "/evidence", "⌕"), ("AI Analysis", "/ai-analysis", "✦"), ("Reports", "/reports", "▤")]
+
+
+def render_page(request: Request, template: str, page: str, **extra):
+    return templates.TemplateResponse(request, template, {"page": page, "nav": WEB_NAV, "summary": store.dashboard(), "models": model_registry(), **extra})
+
+
+@app.get("/", include_in_schema=False)
+def web_overview(request: Request, message: str | None = None):
+    return render_page(request, "overview.html", "Overview", message=message)
+
+
+@app.get("/cases", include_in_schema=False)
+def web_cases(request: Request, message: str | None = None):
+    return render_page(request, "cases.html", "Cases", message=message)
+
+
+@app.get("/evidence", include_in_schema=False)
+def web_evidence(request: Request):
+    return render_page(request, "evidence.html", "Evidence")
+
+
+@app.get("/ai-analysis", include_in_schema=False)
+def web_ai(request: Request, message: str | None = None):
+    return render_page(request, "ai.html", "AI Analysis", message=message)
+
+
+@app.get("/reports", include_in_schema=False)
+def web_reports(request: Request):
+    return render_page(request, "reports.html", "Reports")
+
+
+@app.post("/web/cases", include_in_schema=False)
+def web_create_case(title: str = Form(), category: str = Form(), priority: Priority = Form(Priority.MEDIUM)):
+    case = store.create_case(CaseCreate(title=title, category=category, priority=priority))
+    return RedirectResponse(url=f"/cases?message=Created%20{case.id}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@app.post("/web/analyze", include_in_schema=False)
+def web_analyze():
+    first_case = store.list_cases()[0]
+    insight = store.analyze_case(first_case)
+    return RedirectResponse(url=f"/ai-analysis?message=Analysis%20created:%20{insight.id}", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @app.get("/health")
