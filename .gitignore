@@ -6,6 +6,9 @@ __pycache__/
 AI_Model/models/*.pkl
 AI_Model/dataset/raw/*
 AI_Model/dataset/processed/*
+AI_Model/dataset/CICIDS2017/
+AI_Model/dataset/LANL/
+AI_Model/dataset/LogHub/
 !AI_Model/dataset/raw/.gitkeep
 !AI_Model/dataset/processed/.gitkeep
 AI_Model/visualizations/*.png
