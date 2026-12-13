@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+AI_Model/models/*.pkl
+AI_Model/dataset/raw/*
+AI_Model/dataset/processed/*
+!AI_Model/dataset/raw/.gitkeep
+!AI_Model/dataset/processed/.gitkeep
+AI_Model/visualizations/*.png
+AI_Model/visualizations/*.jpg
