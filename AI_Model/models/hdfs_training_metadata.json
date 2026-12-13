@@ -1,0 +1,58 @@
+{
+  "dataset": "LogHub HDFS v1",
+  "task": "Block-level Normal versus Anomaly classification",
+  "features": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E8",
+    "E9",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E20",
+    "E21",
+    "E22",
+    "E23",
+    "E24",
+    "E25",
+    "E26",
+    "E27",
+    "E28",
+    "E29"
+  ],
+  "test_size": 0.2,
+  "random_state": 42,
+  "metrics": {
+    "logistic_regression": {
+      "accuracy": 0.9988696929912271,
+      "precision": 0.9631006864988558,
+      "recall": 0.9997030878859857,
+      "f1": 0.9810606060606061
+    },
+    "random_forest": {
+      "accuracy": 0.9999391373149122,
+      "precision": 0.9985167606051617,
+      "recall": 0.9994061757719715,
+      "f1": 0.9989612702181333
+    },
+    "isolation_forest": {
+      "accuracy": 0.9462408597289003,
+      "precision": 0.09728183118741059,
+      "recall": 0.10095011876484561,
+      "f1": 0.09908203409587645
+    }
+  },
+  "note": "Isolation Forest reports unusual event-count patterns, not confirmed incidents."
+}
