@@ -1,0 +1,30 @@
+.watermark {
+  position: fixed;
+  z-index: 20;
+  top: 19%;
+  right: -8%;
+  display: grid;
+  place-items: center;
+  width: min(52vw, 680px);
+  color: rgba(99, 208, 204, .09);
+  font-family: monospace;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: .82;
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(-12deg);
+  mix-blend-mode: screen;
+  animation: evidra-drift 18s ease-in-out infinite alternate;
+}
+
+.watermark-shield { font-size: clamp(260px, 36vw, 570px); color: rgba(99, 208, 204, .12); }
+.shell { position: relative; z-index: 1; }
+
+@keyframes evidra-drift {
+  from { transform: rotate(-12deg) translate3d(0, 0, 0); opacity: .7; }
+  to { transform: rotate(-9deg) translate3d(-40px, 28px, 0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) { .watermark { animation: none; } }
+@media (max-width: 650px) { .watermark { top: 30%; right: -36%; width: 120vw; } }

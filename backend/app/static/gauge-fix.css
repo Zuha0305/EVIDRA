@@ -1,0 +1,9 @@
+/* Remove the decorative sweep that read as an unanchored purple line. */
+.severity-gauge::before { display: none; }
+
+.severity-gauge {
+  border-left-color: #4a3969;
+  border-right-color: #4a3969;
+  border-top-color: #4a3969;
+  box-shadow: inset 0 1px 10px rgba(217, 92, 255, .18);
+}

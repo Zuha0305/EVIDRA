@@ -1,0 +1,49 @@
+.severity-gauge {
+  width: 160px;
+  height: 80px;
+  border: 0;
+  border-radius: 160px 160px 0 0;
+  overflow: hidden;
+  background: conic-gradient(from 270deg at 50% 100%, #55e1e7 0deg 38deg, #d95cff 38deg 130deg, #4a3969 130deg 180deg, transparent 180deg);
+  box-shadow: 0 -3px 18px rgba(217, 92, 255, .2);
+  animation: gauge-load 1.4s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.severity-gauge::before {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  top: 15px;
+  left: 15px;
+  width: 130px;
+  height: 130px;
+  content: '';
+  border: 0;
+  border-radius: 50%;
+  background: #211934;
+  transform: none;
+}
+
+.severity-gauge::after {
+  z-index: 3;
+  left: 78px;
+  bottom: -3px;
+  width: 61px;
+  animation: needle-settle 1.4s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.severity-gauge b { z-index: 4; left: 45px; }
+.severity-gauge b::after { left: 30px; top: 45px; z-index: 5; }
+
+@keyframes gauge-load {
+  from { clip-path: inset(0 100% 0 0); opacity: .35; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes needle-settle {
+  0% { transform: rotate(-90deg); }
+  72% { transform: rotate(-33deg); }
+  100% { transform: rotate(-42deg); }
+}
+
+@media (prefers-reduced-motion: reduce) { .severity-gauge, .severity-gauge::after { animation: none; } }

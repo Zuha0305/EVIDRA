@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import FastAPI, Form, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +10,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from .assistant import answer as assistant_answer
 from .models import model_registry, predict
 from .schemas import AIInsight, Activity, AnalysisResult, Case, CaseCreate, CaseStatus, CaseUpdate, DashboardSummary, Evidence, EvidenceCreate, ModelInfo, ModelScoreRequest, Priority
 from .store import store
@@ -50,8 +52,10 @@ def web_evidence(request: Request):
 
 
 @app.get("/ai-analysis", include_in_schema=False)
-def web_ai(request: Request, message: str | None = None):
-    return render_page(request, "ai.html", "AI Analysis", message=message)
+def web_ai(request: Request, message: str | None = None, copilot_case: str | None = None):
+    case = store.get_case(copilot_case) if copilot_case else None
+    insight = next((item for item in store.insights if case and item.case_id == case.id), None)
+    return render_page(request, "ai.html", "AI Analysis", message=message, copilot_case=case, copilot_insight=insight)
 
 
 @app.get("/reports", include_in_schema=False)
@@ -70,6 +74,22 @@ def web_analyze():
     first_case = store.list_cases()[0]
     insight = store.analyze_case(first_case)
     return RedirectResponse(url=f"/ai-analysis?message=Analysis%20created:%20{insight.id}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@app.post("/web/copilot", include_in_schema=False)
+def web_copilot(case_id: str = Form(), question: str = Form()):
+    case = require_case(case_id)
+    insight = store.analyze_case(case)
+    store.add_activity("copilot_reasoning", f"Copilot reasoning requested: {question[:96]}", case.id, "Evidra Copilot")
+    message = quote(f"Copilot analysis created: {insight.id}")
+    return RedirectResponse(url=f"/ai-analysis?copilot_case={case.id}&message={message}", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@app.post("/web/assistant", include_in_schema=False)
+def web_assistant(request: Request, question: str = Form()):
+    response = assistant_answer(question)
+    store.add_activity("assistant_query", "Local Evidence Assistant answered a workspace query", None, "Evidra Assistant")
+    return render_page(request, "ai.html", "AI Analysis", assistant_question=question, assistant_answer=response)
 
 
 @app.get("/health")

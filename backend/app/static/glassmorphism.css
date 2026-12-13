@@ -1,0 +1,14 @@
+body { background: radial-gradient(circle at 78% 14%, rgba(217,92,255,.16), transparent 28%), radial-gradient(circle at 30% 82%, rgba(85,225,231,.1), transparent 30%), #120d20; }
+aside { background: rgba(21, 16, 35, .66); backdrop-filter: blur(24px) saturate(125%); -webkit-backdrop-filter: blur(24px) saturate(125%); border-right-color: rgba(171,151,225,.22); }
+header { background: rgba(23, 17, 38, .56); backdrop-filter: blur(18px) saturate(125%); -webkit-backdrop-filter: blur(18px) saturate(125%); border-bottom-color: rgba(171,151,225,.2); }
+.stats article, section { background: linear-gradient(135deg, rgba(43,33,67,.67), rgba(23,18,38,.55)); border-color: rgba(177,151,232,.25); box-shadow: 0 12px 35px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.055); backdrop-filter: blur(16px) saturate(125%); -webkit-backdrop-filter: blur(16px) saturate(125%); }
+.stats article::before, section::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, rgba(255,255,255,.045), transparent 22%, transparent 72%, rgba(85,225,231,.03)); }
+.stats article { overflow: hidden; }
+.top-search input, .create input, .create select { background: rgba(11, 9, 19, .4); border-color: rgba(151, 197, 224, .3); backdrop-filter: blur(9px); }
+.case, .activity { border-top-color: rgba(175,155,220,.16); }
+.case label { background: rgba(91, 62, 133, .52); border: 1px solid rgba(219, 180, 255, .2); }
+.insight { background: rgba(47, 34, 72, .5); border-color: rgba(173,135,225,.3); backdrop-filter: blur(10px); }
+.ai { background: linear-gradient(145deg, rgba(61,33,84,.68), rgba(20,17,34,.52)); }
+.watermark { filter: drop-shadow(0 0 34px rgba(217,92,255,.13)); }
+.visual-grid section { background: linear-gradient(135deg, rgba(45,35,70,.62), rgba(19,17,33,.5)); }
+@media (prefers-reduced-transparency: reduce) { aside, header, .stats article, section { backdrop-filter: none; -webkit-backdrop-filter: none; background: #211934; } }

@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+
+body { font-family: 'Share Tech Mono', monospace; }
+h1, h2, .brand, .stats b, button, .case b, .models b { font-family: Orbitron, sans-serif; }
+h1 { letter-spacing: .025em; font-size: 26px; }
+h2 { letter-spacing: .045em; text-transform: uppercase; font-size: 13px; }
+.brand { letter-spacing: .12em; }
+nav a, header, .headline p, .stats em, .stats small, .case small, .case label, .case span, .insight b, .insight span, .activity small, .models p, .models em, .models b small { font-family: 'Share Tech Mono', monospace; }
+button { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.case b { font-size: 11px; letter-spacing: .025em; }
+.stats b { letter-spacing: .015em; }
+@media(max-width:560px){h1{font-size:20px}.brand{font-size:15px}.case b{font-size:10px}}
