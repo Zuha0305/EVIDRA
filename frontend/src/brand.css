@@ -1,0 +1,56 @@
+.brand {
+  color: #e7e5de;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-shield {
+  width: 31px;
+  height: 35px;
+  color: var(--accent);
+}
+
+.brand-word {
+  font-family: var(--mono);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 3.2px;
+  color: #e9e8e5;
+}
+
+.brand-a {
+  position: relative;
+  display: inline-block;
+  width: 18px;
+  height: 21px;
+  color: transparent;
+  vertical-align: -3px;
+  background: #e9e8e5;
+  clip-path: polygon(50% 0, 100% 100%, 76% 100%, 50% 45%, 24% 100%, 0 100%);
+}
+
+.brand-a::after {
+  position: absolute;
+  content: '';
+  background: #252b2d;
+}
+
+.brand-a::after {
+  width: 9px;
+  height: 2px;
+  top: 13px;
+  left: 4.5px;
+}
+
+footer .brand-shield { width: 24px; height: 27px; }
+
+@media (max-width: 760px) {
+  .brand-shield { width: 27px; height: 31px; }
+  .brand-word { font-size: 18px; letter-spacing: 2.7px; }
+}

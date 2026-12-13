@@ -1,0 +1,26 @@
+:root {
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.app-shell,
+.app-shell button,
+.app-shell input,
+.app-shell kbd {
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+}
+
+.brand-word,
+.breadcrumb,
+.stats small,
+.tag,
+.panel-header p,
+.case-row small,
+.ai-header span,
+.ai-insight small,
+.ai-insight p,
+.activity p span,
+.y-labels,
+.days,
+.top-search kbd {
+  font-family: var(--mono) !important;
+}

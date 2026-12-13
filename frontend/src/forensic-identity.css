@@ -1,0 +1,91 @@
+/* Evidra's visual language: a digital evidence desk, not a generic AI dashboard. */
+:root {
+  --bg: #0e1720;
+  --sidebar: #111d28;
+  --surface: #142331;
+  --surface-2: #1a2b3a;
+  --line: #31495a;
+  --text: #e9efe9;
+  --muted: #91a2a8;
+  --blue: #63d0cc;
+  --blue-soft: #173b45;
+  --coral: #e17168;
+  --gold: #d6b66b;
+  --purple: #9aa7e8;
+}
+
+.app-shell {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(99, 208, 204, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 208, 204, .035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.sidebar { box-shadow: 12px 0 40px rgba(0, 0, 0, .12); }
+.sidebar-brand { position: relative; }
+.sidebar-brand::after { content: 'FORENSIC INTELLIGENCE'; position: absolute; bottom: 10px; left: 27px; color: #63808b; font: 7px var(--mono); letter-spacing: 1.45px; }
+.sidebar .brand-mark { transform: translateY(-5px); }
+.brand-shield { color: var(--blue); }
+.brand-a::after { background: var(--sidebar); }
+
+.side-nav { padding-top: 32px; }
+.side-nav::before { content: 'WORKSPACE'; color: #68818d; font: 8px var(--mono); letter-spacing: 1.3px; padding: 0 13px 8px; }
+.side-nav button { position: relative; border-radius: 0; height: 43px; }
+.side-nav button.active { color: #c9fffa; background: linear-gradient(90deg, rgba(99,208,204,.17), transparent); }
+.side-nav button.active::before { content: ''; position: absolute; width: 3px; height: 23px; left: 0; background: var(--blue); box-shadow: 0 0 12px rgba(99,208,204,.65); }
+
+.topbar { background: rgba(14,23,32,.82); backdrop-filter: blur(10px); }
+.topbar::before { content: 'LIVE SYSTEM  /  EVIDENCE ENVIRONMENT'; color: #6c9097; font: 8px var(--mono); letter-spacing: .8px; margin-right: 16px; white-space: nowrap; }
+.top-search { border-radius: 0; border-color: #375365; background: #101e2a; }
+.top-search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(99,208,204,.12); }
+.new-case { border-radius: 0; background: var(--blue); color: #0d252b; box-shadow: 3px 3px 0 #244b52; }
+.new-case:hover { background: #82e2dc; }
+
+.page-heading { border-left: 2px solid var(--blue); padding-left: 15px; }
+.page-heading h1 { letter-spacing: -1.1px; }
+.breadcrumb { color: #72b9b7; font-family: var(--mono) !important; font-size: 9px; letter-spacing: .4px; }
+.period { border-radius: 0; border-style: dashed; background: #132331; }
+
+.stats article, .panel { border-radius: 0; background: rgba(20,35,49,.96); position: relative; }
+.stats article { border-top: 2px solid #3b5665; }
+.stats article:nth-child(1) { border-top-color: var(--coral); }
+.stats article:nth-child(2) { border-top-color: var(--blue); }
+.stats article:nth-child(3) { border-top-color: var(--purple); }
+.stats article:nth-child(4) { border-top-color: var(--gold); }
+.stats article::after, .panel::after { content: ''; position: absolute; width: 7px; height: 7px; top: -1px; right: -1px; border-top: 2px solid #77d5d2; border-right: 2px solid #77d5d2; }
+.stat-icon { border-radius: 0; }
+.stat-icon.blue { background: #173c49; color: #72e1dc; }
+.stat-icon.coral { background: #442a33; }
+.stat-icon.purple { background: #303753; }
+.stat-icon.gold { background: #463d27; }
+
+.panel-header { border-bottom: 1px solid rgba(62,90,107,.7); }
+.panel-header h2::before { content: '// '; color: var(--blue); font-family: var(--mono); font-size: 10px; }
+.case-row { position: relative; }
+.case-row:hover { background: #182a38; }
+.case-row b { letter-spacing: .15px; }
+.tag { border-radius: 0; border-left: 2px solid currentColor; }
+.tag.progress { background: #173b45; color: #80ddd8; }
+.tag.review { background: #343852; color: #c5b9ef; }
+.tag.verified { background: #25463f; color: #9cdbc3; }
+
+.ai-panel { background: linear-gradient(145deg, #142c38, #13212f 67%); }
+.ai-panel::before { content: 'NEURAL TRACE / 02'; position: absolute; top: 11px; right: 18px; color: #5d8f98; font: 7px var(--mono); letter-spacing: .7px; }
+.ai-mark { border-radius: 0; background: #1d5260; color: #a8fff9; }
+.ai-insight { border-radius: 0; background: #112733; border-color: #345768; }
+.pulse { border-radius: 0; transform: rotate(45deg); }
+.ai-button { border-radius: 0; background: transparent; color: #9eebe7; border: 1px solid #3e7880; box-shadow: 3px 3px 0 rgba(99,208,204,.16); }
+
+.evidence-panel { background: #12212e; }
+.chart-area { background-image: linear-gradient(90deg, rgba(99,208,204,.05) 1px, transparent 1px); background-size: 14.285% 100%; }
+.chart-area svg path[stroke] { stroke: #72ddd6; }
+.chart-dot { background: #d6f9f4; border-color: #2a7776; }
+.tip { border-radius: 0; background: #d6f9f4; }
+.activity-icon { border-radius: 0; }
+.file-icon { color: #99e6e1; background: #1b4c57; }.ai-icon { color: #c4b8ec; background: #353c62; }.check-icon { color: #b4e4ce; background: #285049; }
+
+.profile-avatar { border-radius: 2px; background: #1e5961; color: #b6fff8; }
+.profile { border-top-style: dashed; }
+
+@media (max-width: 900px) { .topbar::before { display: none; } }

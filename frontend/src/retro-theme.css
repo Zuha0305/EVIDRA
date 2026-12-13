@@ -1,0 +1,65 @@
+/* Retro display layer: content is pixel-inspired; product controls stay clean. */
+:root {
+  --pixel: 'Press Start 2P', monospace;
+  --accent: #cf5362;
+  --retro-blue: #6689c6;
+  --retro-gold: #d9b85b;
+  --ink: #f0ede3;
+  --muted: #adb2ad;
+  --ground: #252b2d;
+  --soft: #2d3434;
+}
+
+main {
+  background-image: linear-gradient(rgba(255, 255, 255, .018) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .014) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.status-dot { background: var(--retro-blue); }
+.mini-icon { background: #9baed2; }
+.n3 { background: var(--retro-gold); }
+.featured .feature-icon { background: var(--accent); }
+.evidence-panel { background: linear-gradient(135deg, #343b4b, #282d38); }
+
+h1, h2 {
+  font-family: var(--pixel);
+  font-weight: 400;
+  letter-spacing: -2px;
+  line-height: 1.22;
+  text-transform: uppercase;
+}
+
+h1 em, h2 em {
+  font-family: var(--pixel);
+  font-style: normal;
+  color: var(--accent);
+}
+
+.feature-card h3,
+.steps h3 {
+  font-family: var(--pixel);
+  font-weight: 400;
+  letter-spacing: -.8px;
+}
+
+.metrics b {
+  font-family: var(--pixel);
+  font-size: 27px;
+  letter-spacing: -1px;
+}
+
+.eyebrow,
+.panel-top,
+.panel-footer {
+  letter-spacing: .7px;
+}
+
+.feature-card,
+.evidence-panel {
+  box-shadow: 5px 5px 0 rgba(11, 13, 14, .26);
+}
+
+@media (max-width: 760px) {
+  h1, h2 { letter-spacing: -1.4px; line-height: 1.3; }
+  .feature-card h3 { font-size: 16px; }
+}
