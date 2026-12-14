@@ -2,11 +2,9 @@
 param([switch]$Check)
 
 $ErrorActionPreference = 'Stop'
-$frontend = Join-Path $PSScriptRoot 'frontend'
-$node = (Get-Command node.exe).Source
 $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
 foreach ($listener in $listeners) {
-    if ($listener.Port -in 8000, 5173) {
+    if ($listener.Port -eq 8000) {
         throw "Port $($listener.Port) is already in use. Stop the existing server first."
     }
 }
@@ -23,22 +21,10 @@ if (!(Test-Path -LiteralPath $python)) {
     if ($LASTEXITCODE) { throw 'Backend dependency installation failed.' }
 }
 
-if (!(Test-Path -LiteralPath (Join-Path $frontend 'node_modules\vite\bin\vite.js'))) {
-    Push-Location -LiteralPath $frontend
-    try {
-        & npm.cmd ci
-        if ($LASTEXITCODE) { throw 'Frontend dependency installation failed.' }
-    } finally {
-        Pop-Location
-    }
-}
-
 $servers = @()
 try {
     $servers += Start-Process -FilePath $python -WorkingDirectory $PSScriptRoot -NoNewWindow -PassThru `
         -ArgumentList '-m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000'
-    $servers += Start-Process -FilePath $node -WorkingDirectory $frontend -NoNewWindow -PassThru `
-        -ArgumentList 'node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort'
 
     $deadline = [DateTime]::UtcNow.AddSeconds(90)
     $ready = $false
@@ -49,17 +35,16 @@ try {
         if (!$ready) {
             try {
                 $null = Invoke-WebRequest 'http://127.0.0.1:8000/openapi.json' -UseBasicParsing -TimeoutSec 3
-                $null = Invoke-WebRequest 'http://127.0.0.1:5173/' -UseBasicParsing -TimeoutSec 3
             } catch {
                 if ([DateTime]::UtcNow -gt $deadline) { throw }
                 Start-Sleep -Milliseconds 500
                 continue
             }
-            Write-Host 'EVIDRA is ready at http://127.0.0.1:5173/'
+            Write-Host 'EVIDRA is ready at http://127.0.0.1:8000/'
             Write-Host 'API docs at http://127.0.0.1:8000/docs'
             if ($Check) { break }
             $ready = $true
-            Write-Host 'Press Ctrl+C to stop both servers.'
+            Write-Host 'Press Ctrl+C to stop the server.'
         }
         Start-Sleep -Seconds 1
     }
