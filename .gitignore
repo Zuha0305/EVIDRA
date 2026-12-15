@@ -1,4 +1,6 @@
 .venv/
+local-data/
+.evidra-env/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -13,3 +15,4 @@ AI_Model/dataset/LogHub/
 !AI_Model/dataset/processed/.gitkeep
 AI_Model/visualizations/*.png
 AI_Model/visualizations/*.jpg
+submission/EVIDRA.zip

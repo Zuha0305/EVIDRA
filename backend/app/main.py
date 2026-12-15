@@ -14,12 +14,14 @@ from .assistant import answer as assistant_answer
 from .models import model_registry, predict
 from .schemas import AIInsight, Activity, AnalysisResult, Case, CaseCreate, CaseStatus, CaseUpdate, DashboardSummary, Evidence, EvidenceCreate, ModelInfo, ModelScoreRequest, Priority
 from .store import store
+from .investigation import router as investigations_router
 
 app = FastAPI(title="Evidra Forensics API", version="0.1.0", description="Digital-forensics case, evidence, and AI-intelligence service.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 APP_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
+app.include_router(investigations_router)
 
 
 def require_case(case_id: str) -> Case:
@@ -37,6 +39,11 @@ def render_page(request: Request, template: str, page: str, **extra):
 
 
 @app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/investigations")
+
+
+@app.get("/overview", include_in_schema=False)
 def web_overview(request: Request, message: str | None = None):
     return render_page(request, "overview.html", "Overview", message=message)
 
