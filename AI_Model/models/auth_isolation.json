@@ -1,0 +1,14 @@
+{
+  "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "hours": 6,
+  "raw_rows": 2132973,
+  "windows": [
+    101894,
+    24560,
+    25051
+  ],
+  "threshold": 0.7042755734701246,
+  "test_alerts": 251,
+  "baseline_test_alerts": 37,
+  "baseline": "At least five failed logons per source per five minutes"
+}
