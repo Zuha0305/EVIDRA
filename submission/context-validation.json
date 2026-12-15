@@ -1,0 +1,13 @@
+{
+  "period_hours": [
+    120,
+    144
+  ],
+  "known_windows": 18,
+  "matched_windows": 18,
+  "original_hits": 0,
+  "combined_hits": 18,
+  "context_alert_windows": 17484,
+  "eligible_windows": 1468627,
+  "profile_accounts": 6534
+}

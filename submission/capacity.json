@@ -1,0 +1,20 @@
+{
+  "normal_requests": 24,
+  "normal_clients": 4,
+  "normal_successes": 24,
+  "concurrent_exports": 2,
+  "requests": 240,
+  "clients": 12,
+  "statuses": {
+    "200": 60,
+    "503": 97,
+    "429": 83
+  },
+  "successful_p95_ms": 76.7,
+  "viewport_widths": [
+    360,
+    768,
+    1366
+  ],
+  "recovered": true
+}

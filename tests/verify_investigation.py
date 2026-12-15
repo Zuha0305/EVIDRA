@@ -60,13 +60,23 @@ class InvestigationTest(unittest.TestCase):
                 self.assertIn(note.encode(), saved)
                 pdf = PdfReader(io.BytesIO(urllib.request.urlopen(case + "/report.pdf").read()))
                 report = " ".join(page.extract_text() for page in pdf.pages)
-                for expected in (note, "Authentication review", "auth-demo.csv", hashlib.sha256(sample).hexdigest(), "192.0.2.2"):
+                for expected in (note, "Authentication review", "auth-demo.csv", hashlib.sha256(sample).hexdigest(), "192.0.2.2", "verified: True"):
                     self.assertIn(expected, report)
                 with closing(sqlite3.connect(db)) as conn:
                     self.assertEqual(conn.execute("SELECT original FROM evidence").fetchone()[0], sample)
                     flags = dict(conn.execute("SELECT source,alert FROM scores"))
                     self.assertEqual(flags, {"192.0.2.1": 0, "192.0.2.2": 1})
                 self.assertIn(b"LANL +", upload((ROOT / "samples/lanl-auth.csv").read_bytes(), "public.csv"))
+                import json
+                profile = json.loads((ROOT / "AI_Model/models/lanl_profile.json").read_text())
+                user = next(iter(profile))
+                novel = f"100000,{user},{user},NEW-SOURCE,C20,NTLM,Network,LogOn,Success\n".encode()
+                self.assertIn(f"Unfamiliar source for {user}".encode(), upload(novel, "context.csv"))
+                with closing(sqlite3.connect(db)) as conn:
+                    conn.execute("UPDATE audit SET detail='changed' WHERE action='Case opened'")
+                    conn.commit()
+                checked = PdfReader(io.BytesIO(urllib.request.urlopen(case + "/report.pdf").read()))
+                self.assertIn("verified: False", " ".join(p.extract_text() for p in checked.pages))
                 if os.environ.get("EVIDRA_SCREENSHOT"):
                     subprocess.run([os.environ["EVIDRA_BROWSER"], "--headless", "--disable-gpu",
                                     "--no-first-run", "--user-data-dir=" + str(Path(folder)/"browser"),

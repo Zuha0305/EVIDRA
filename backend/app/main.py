@@ -15,10 +15,14 @@ from .models import model_registry, predict
 from .schemas import AIInsight, Activity, AnalysisResult, Case, CaseCreate, CaseStatus, CaseUpdate, DashboardSummary, Evidence, EvidenceCreate, ModelInfo, ModelScoreRequest, Priority
 from .store import store
 from .investigation import router as investigations_router
+from .security import ResourceControls
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 app = FastAPI(title="Evidra Forensics API", version="0.1.0", description="Digital-forensics case, evidence, and AI-intelligence service.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 APP_DIR = Path(__file__).resolve().parent
+app.add_middleware(ResourceControls)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 app.include_router(investigations_router)

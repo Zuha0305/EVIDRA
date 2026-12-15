@@ -1,6 +1,6 @@
 # EVIDRA forensic investigations
 
-The [demo guide](submission/Demo.md) includes the presentation sequence, labeled evaluation and reproducibility commands. The model detected 3 of 4 controlled suspicious scenarios, flagged 2 of 4 benign scenarios, and missed all 19 evaluated LANL red-team windows. Use it for exploratory investigation.
+The investigation workflow combines the GPU-trained Isolation Forest with source-computer history for eligible LANL accounts. On a later labeled day the combined detector surfaced 18 of 18 known source windows. The history rule generated 17,484 alerts across 1,468,627 windows. See the [evaluation and security notes](submission/Operations.md) and [demo guide](submission/Demo.md).
 
 Create a case, upload Windows authentication events, review its UTC timeline and Isolation Forest scores, then export a PDF. Cases and original evidence persist in local-data/cases.sqlite. This application is designed for local, single-user investigations.
 

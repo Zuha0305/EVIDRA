@@ -50,6 +50,19 @@ with PdfPages(OUT / "Project-report.pdf") as pdf:
     for i, paragraph in enumerate(findings):
         fig.text(.08, .84 - i*.19, textwrap.fill(paragraph, 82), va="top", size=11)
     pdf.savefig(fig)
+    context = json.loads((OUT / "context-validation.json").read_text())
+    capacity = json.loads((OUT / "capacity.json").read_text())
+    fig = Figure(figsize=(8.27, 11.69))
+    fig.text(.08, .93, "Account history and service validation", size=18)
+    findings = [
+        f"On LANL hours 120 to 144, the original detector surfaced {context['original_hits']} of {context['matched_windows']} documented source windows. Combining first-day account history with the model surfaced {context['combined_hits']}.",
+        f"The new rule flagged {context['context_alert_windows']:,} of {context['eligible_windows']:,} eligible source windows. Most windows have unknown labels. Unfamiliar devices require analyst review.",
+        f"The workstation passed {capacity['normal_successes']} ordinary concurrent reads and recovered after a {capacity['requests']}-request burst. Browser layout checks passed at widths {capacity['viewport_widths']}.",
+        "Case changes have a locally verifiable audit trail. The application enforces request quotas, bounds input sizes and rejects cross-site writes. Operating scope is a trusted single-user workstation."
+    ]
+    for i, paragraph in enumerate(findings):
+        fig.text(.08, .84-i*.16, textwrap.fill(paragraph, 82), va="top", size=11)
+    pdf.savefig(fig)
     fig = Figure(figsize=(8.27, 9))
     fig.subplots().imshow(imread(ROOT / "samples/investigation.png"))
     fig.axes[0].axis("off")
