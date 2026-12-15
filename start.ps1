@@ -9,14 +9,11 @@ foreach ($listener in $listeners) {
     }
 }
 
-$python = Join-Path $PSScriptRoot 'backend\venv\Scripts\python.exe'
+$envDir = Join-Path $PSScriptRoot '.evidra-env'
+$python = Join-Path $envDir 'Scripts\python.exe'
 if (!(Test-Path -LiteralPath $python)) {
-    $envDir = Join-Path $PSScriptRoot '.venv'
-    $python = Join-Path $envDir 'Scripts\python.exe'
-    if (!(Test-Path -LiteralPath $python)) {
-        & py.exe -3.13 -m venv $envDir
-        if ($LASTEXITCODE) { throw 'Could not create the Python 3.13 environment.' }
-    }
+    & py.exe -3.13 -m venv $envDir
+    if ($LASTEXITCODE) { throw 'Could not create the Python 3.13 environment.' }
     & $python -m pip install -r (Join-Path $PSScriptRoot 'requirements.txt')
     if ($LASTEXITCODE) { throw 'Backend dependency installation failed.' }
 }

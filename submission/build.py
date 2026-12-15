@@ -11,6 +11,7 @@ from matplotlib.image import imread
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "submission"
 metrics = json.loads((ROOT / "AI_Model/models/auth_isolation.json").read_text())
+validation = json.loads((OUT / "validation.json").read_text())
 plot = Figure(figsize=(7, 4), layout="constrained")
 ax = plot.subplots()
 bars = ax.bar(["GPU Isolation Forest", "Five-failure rule"], [metrics["test_alerts"], metrics["baseline_test_alerts"]])
@@ -37,13 +38,25 @@ with PdfPages(OUT / "Project-report.pdf") as pdf:
             fig.text(.08, y-.035, textwrap.fill(body, 84), va="top", size=10)
         pdf.savefig(fig)
     pdf.savefig(plot)
+    fig = Figure(figsize=(8.27, 11.69))
+    fig.text(.08, .93, "Detection validation", size=18)
+    matched = validation["matched_windows"]
+    detected = validation["detected_windows"]
+    findings = [
+        f"Between LANL hours 6 and 72, {validation['matched_events']} documented red-team events matched the original authentication records across {matched} source windows. The frozen model detected {detected}/{matched}. The five-failure rule detected {validation['baseline_detected_windows']}/{matched}. Other LANL windows have unknown labels.",
+        "Eight separately constructed Windows scenarios covered four benign and four suspicious cases. The model detected three suspicious cases and flagged two benign cases. It missed the quiet unauthorized logon. Routine inventory and shared-gateway traffic produced false alerts. The baseline detected three suspicious cases with zero false alerts.",
+        "The model supports triage of unusual volumes and failure patterns. Low-volume unauthorized logons can look routine. An investigator should correlate events with account ownership and host context. This evaluation covers a limited time interval and a small controlled set."
+    ]
+    for i, paragraph in enumerate(findings):
+        fig.text(.08, .84 - i*.19, textwrap.fill(paragraph, 82), va="top", size=11)
+    pdf.savefig(fig)
     fig = Figure(figsize=(8.27, 9))
     fig.subplots().imshow(imread(ROOT / "samples/investigation.png"))
     fig.axes[0].axis("off")
     pdf.savefig(fig)
 with zipfile.ZipFile(OUT / "EVIDRA.zip", "w", zipfile.ZIP_DEFLATED) as archive:
     for pattern in ("README.md","requirements.txt","start.ps1","backend/app/**/*","AI_Model/training/*.py",
-                    "AI_Model/models/*","samples/*","tests/*.py","submission/*.pdf","submission/*.png",
+                    "AI_Model/models/*","samples/*","tests/*.py","tests/requirements.txt","submission/*.pdf","submission/*.png","submission/*.json","submission/*.md",
                     "submission/build.py","frontend/src/**/*","frontend/public/**/*","frontend/*.json",
                     "frontend/*.ts","frontend/index.html"):
         for path in ROOT.glob(pattern):

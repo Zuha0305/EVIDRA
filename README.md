@@ -1,5 +1,7 @@
 # EVIDRA forensic investigations
 
+The [demo guide](submission/Demo.md) includes the presentation sequence, labeled evaluation and reproducibility commands. The model detected 3 of 4 controlled suspicious scenarios, flagged 2 of 4 benign scenarios, and missed all 19 evaluated LANL red-team windows. Use it for exploratory investigation.
+
 Create a case, upload Windows authentication events, review its UTC timeline and Isolation Forest scores, then export a PDF. Cases and original evidence persist in local-data/cases.sqlite. This application is designed for local, single-user investigations.
 
 ## Run locally on Windows
@@ -22,6 +24,7 @@ For a public-data demonstration, upload samples/lanl-auth.csv in a separate inve
 
 ```powershell
 .\.evidra-env\Scripts\python.exe -m AI_Model.training.train_auth "$HOME/Downloads/auth.txt.gz"
+.\.evidra-env\Scripts\python.exe -m pip install -r tests/requirements.txt
 .\.evidra-env\Scripts\python.exe tests/verify_investigation.py
 ```
 

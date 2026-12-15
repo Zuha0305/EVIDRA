@@ -1,6 +1,7 @@
 """Exercise the deployed HTTP workflow against a temporary case database."""
 from contextlib import closing
 import hashlib
+import io
 import os
 from pathlib import Path
 import socket
@@ -13,6 +14,7 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -50,7 +52,16 @@ class InvestigationTest(unittest.TestCase):
                 html = upload(sample, "auth-demo.csv")
                 self.assertIn(hashlib.sha256(sample).hexdigest().encode(), html)
                 self.assertIn(b"Review timestamp", html)
-                self.assertTrue(urllib.request.urlopen(case + "/report.pdf").read().startswith(b"%PDF"))
+                search = urllib.request.urlopen(case + "?q=4625").read()
+                self.assertIn(b"<td>4625</td>", search)
+                self.assertNotIn(b"<td>4624</td>", search)
+                note = "Controlled authentication exercise"
+                saved = urllib.request.urlopen(case + "/notes", urllib.parse.urlencode({"body": note}).encode()).read()
+                self.assertIn(note.encode(), saved)
+                pdf = PdfReader(io.BytesIO(urllib.request.urlopen(case + "/report.pdf").read()))
+                report = " ".join(page.extract_text() for page in pdf.pages)
+                for expected in (note, "Authentication review", "auth-demo.csv", hashlib.sha256(sample).hexdigest(), "192.0.2.2"):
+                    self.assertIn(expected, report)
                 with closing(sqlite3.connect(db)) as conn:
                     self.assertEqual(conn.execute("SELECT original FROM evidence").fetchone()[0], sample)
                     flags = dict(conn.execute("SELECT source,alert FROM scores"))

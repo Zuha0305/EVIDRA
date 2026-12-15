@@ -1,0 +1,10 @@
+{
+  "start_seconds": 21600,
+  "end_exclusive": 259200,
+  "label_events": 25,
+  "matched_events": 25,
+  "label_windows": 19,
+  "matched_windows": 19,
+  "detected_windows": 0,
+  "baseline_detected_windows": 0
+}

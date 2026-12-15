@@ -1,0 +1,58 @@
+[
+  {
+    "scenario": "routine workstation",
+    "positive": false,
+    "score": 0.35245197639832365,
+    "flagged": false,
+    "baseline": false
+  },
+  {
+    "scenario": "one mistyped password",
+    "positive": false,
+    "score": 0.6777008343940433,
+    "flagged": false,
+    "baseline": false
+  },
+  {
+    "scenario": "scheduled inventory service",
+    "positive": false,
+    "score": 0.7149679407899389,
+    "flagged": true,
+    "baseline": false
+  },
+  {
+    "scenario": "shared office gateway",
+    "positive": false,
+    "score": 0.7809756548653989,
+    "flagged": true,
+    "baseline": false
+  },
+  {
+    "scenario": "repeated failures across accounts",
+    "positive": true,
+    "score": 0.8401028936077248,
+    "flagged": true,
+    "baseline": true
+  },
+  {
+    "scenario": "single quiet unauthorized logon",
+    "positive": true,
+    "score": 0.32991568609675864,
+    "flagged": false,
+    "baseline": false
+  },
+  {
+    "scenario": "repeated failures on one account",
+    "positive": true,
+    "score": 0.8096819256450054,
+    "flagged": true,
+    "baseline": true
+  },
+  {
+    "scenario": "short distributed-account burst",
+    "positive": true,
+    "score": 0.8298768955457472,
+    "flagged": true,
+    "baseline": true
+  }
+]
