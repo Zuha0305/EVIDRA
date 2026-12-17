@@ -28,7 +28,7 @@ class InvestigationTest(unittest.TestCase):
                 port = sock.getsockname()[1]
             url = f"http://127.0.0.1:{port}"
             server = subprocess.Popen([sys.executable, "-m", "uvicorn", "backend.app.main:app",
-                                       "--port", str(port)], cwd=ROOT, env=dict(os.environ, EVIDRA_DB=str(db)))
+                                       "--port", str(port)], cwd=ROOT, env=dict(os.environ, EVIDRA_DB=str(db), EVIDRA_IMAGE_DIR=folder))
             try:
                 for attempt in range(100):
                     try:
@@ -37,6 +37,11 @@ class InvestigationTest(unittest.TestCase):
                     except OSError:
                         time.sleep(.2)
                 case = urllib.request.urlopen(url + "/investigations", b"title=Authentication+review").geturl()
+                (Path(folder)/"test.E01").write_bytes(b"EVF"+bytes(86)+b"next"+bytes(72))
+                self.assertIn(b"test.E02", urllib.request.urlopen(case+"/images").read())
+                for chart in ("ntfs-results.png",):
+                    self.assertIn(chart.encode(),urllib.request.urlopen(url+"/investigations?view=analysis").read())
+                    self.assertTrue(urllib.request.urlopen(url+"/static/"+chart).read().startswith(b"\x89PNG"))
                 sample = (ROOT / "samples/auth-demo.csv").read_bytes()
 
                 def upload(data, filename):
@@ -52,6 +57,26 @@ class InvestigationTest(unittest.TestCase):
                 html = upload(sample, "auth-demo.csv")
                 self.assertIn(hashlib.sha256(sample).hexdigest().encode(), html)
                 self.assertIn(b"Review timestamp", html)
+                overview = urllib.request.urlopen(url + "/").read()
+                self.assertIn(b"Investigation command desk", overview)
+                self.assertIn(b"Create investigation", overview)
+                self.assertIn(b"Demo dashboard", overview)
+                for view in ("cases", "evidence", "analysis", "timeline", "reports"):
+                    directory = urllib.request.urlopen(url + "/investigations?view=" + view).read()
+                    self.assertIn(b"LOCAL / CASE DATABASE", directory)
+                    self.assertIn(b"/static/dashboard.css", directory)
+                    self.assertIn(b"/static/workspace.css", directory)
+                self.assertIn(b"Controlled scenarios", html)
+                sequence = urllib.request.urlopen(case + "/sequence").read()
+                self.assertIn(b"Timeline replay", sequence)
+                self.assertIn(b"/static/replay.js", sequence)
+                self.assertNotIn(b"Timeline replay", urllib.request.urlopen(case + "/sequence?clock=unknown").read())
+                filters = "?source=192.0.2.2&account=user0&destination=PC0&event_id=4625&flagged=true"
+                filtered = urllib.request.urlopen(case + filters + "&day=2026-11-01").read()
+                self.assertIn(b"<td>user0</td>", filtered)
+                self.assertNotIn(b"<td>user1</td>", filtered)
+                empty = urllib.request.urlopen(case + filters + "&day=2026-11-02").read()
+                self.assertIn(b"No matching events", empty)
                 search = urllib.request.urlopen(case + "?q=4625").read()
                 self.assertIn(b"<td>4625</td>", search)
                 self.assertNotIn(b"<td>4624</td>", search)

@@ -1,0 +1,14 @@
+﻿{% extends "forensic_base.html" %}
+{% block workspace %}
+<div class="headline"><p>DISK IMAGES / FILE INVENTORY</p><h1>{{image.name}}</h1></div>
+<a href="{{base}}/images">← Examination results</a>
+<p>Indexed files ordered by reported modification time. Local filesystem timestamps may depend on the originating system's time zone. See the examination for coverage limits.</p>
+<form><input name="q" value="{{q}}" placeholder="Search file paths" aria-label="Search file paths"><button>Filter</button></form>
+<section><table>
+<tr><th>Modified (UTC conversion)</th><th>Offset</th><th>Path</th><th>Bytes</th></tr>
+{% for f in items %}<tr><td>{{f.modified_utc or "Unknown"}}</td><td>{{f.offset}}</td><td>{{f.path}}</td><td>{{f.size}}</td></tr>
+{% else %}<tr><td colspan="4">No matching files.</td></tr>{% endfor %}
+</table></section>
+{% if index>1 %}<a href="{{request.url.include_query_params(page=index-1)}}">Previous</a>{% endif %}
+{% if more %}<a href="{{request.url.include_query_params(page=index+1)}}">Next</a>{% endif %}
+{% endblock %}

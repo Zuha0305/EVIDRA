@@ -36,8 +36,10 @@ def load_balanced_sample() -> tuple[pd.DataFrame, pd.Series]:
     if not files:
         raise FileNotFoundError(f"No CICIDS CSV files found in {DATA_DIR}")
 
+    if len(files) != 8:
+        raise ValueError("Expected all eight verified CICIDS2017 daily CSV files")
     for csv_file in files:
-        for chunk in pd.read_csv(csv_file, chunksize=100_000, low_memory=False):
+        for chunk in pd.read_csv(csv_file, chunksize=100_000, low_memory=False, encoding="latin-1"):
             chunk.columns = chunk.columns.str.strip()
             label = chunk.pop("Label").astype(str).str.strip()
             chunk["_target"] = (label != "BENIGN").astype("int8")

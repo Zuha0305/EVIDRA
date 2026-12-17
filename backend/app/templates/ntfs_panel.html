@@ -1,0 +1,45 @@
+<div class="headline"><p>NTFS / INVESTIGATION #{{case.id}}</p><h1>{{case.title}}</h1>
+<span>Review file activity, verify original evidence and document your observations.</span></div>
+<nav class="tracks"><a href="{{base}}/sequence">Replay timeline →</a><a href="#analysis">Review findings</a><a href="#reports">Case report</a></nav>
+{% if not legacy or ntfs.n %}<div id="analysis">
+<div class="stats">
+{% for label,value,detail in [('Analyzed',ntfs.n,'NTFS RECORDS'),('Normal',ntfs.n-ntfs.flags,'BELOW THRESHOLD'),('Flagged',ntfs.flags,'REQUIRES INVESTIGATION'),('Anomaly rate',('%.2f%%'|format(100*ntfs.flags/ntfs.n)) if ntfs.n else '—','REVIEW SHARE')] %}
+<article><small>{{label}}</small><b>{{value}}</b><em>{{detail}}</em></article>
+{% endfor %}
+</div></div>{% endif %}
+<div class="grid">
+<section><h2>// Upload NTFS evidence</h2>
+<p>Select a DD image, a complete E01 set or an NTFS CSV. Images are limited to 512 MiB per upload. CSVs are limited to 10 MiB and 100,000 rows.</p>
+<p><a href="{{base}}/images">Analyze large local images or check progress →</a></p>
+<form method="post" action="{{base}}/upload" enctype="multipart/form-data">
+<input type="file" aria-label="NTFS CSV, E01 or DD" name="file" multiple required><button>Upload and analyze</button></form>
+<a href="/samples/ntfs_file.csv">Download 1,500 real example rows ↓</a>
+<details><summary>Supported formats and demonstration</summary><p>Select all matching E01 parts together. For large drives, put the complete set in the local image directory and use Disk images. Uploaded images are retained with the case database. Isolation Forest scores file observations from readable NTFS partitions.</p>
+<p>The example is a sampled extract of Magnet CTF 2019, Marková et al. (2024), <a href="https://doi.org/10.17632/8dfh724hvc.1">Mendeley Data</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Required fields include filename, datetime, M, A, C, B and the original file source indicators. Shell-only records are excluded. Existing authentication CSVs remain supported separately.</p></details>
+{% for image in image_runs %}<p><a href="{{base}}/images#job-{{image.id}}">{{image.name}}</a> · {{image.scored}} MFT observations · {{image.flagged}} flagged · {{image.state}}</p>
+{% if image.state!="finished" %}<p role="alert">Partial examination. Check the disk job and source integrity before relying on these scores.</p>{% endif %}{% endfor %}
+{% if ntfs_runs %}<details><summary>Scoring details · {{ntfs_runs|length}} batches</summary>
+{% for run in ntfs_runs %}<small>#{{run.eid}} · {{run.name}} · {{run.skipped}} excluded · threshold {{'%.6f'|format(run.threshold)}}</small>{% endfor %}</details>{% endif %}
+</section>
+<section><h2>// File activity</h2>
+{% for label,count in activity %}<div class="metric"><span>{{label}}</span><progress max="{{ntfs.n or 1}}" value="{{count}}"></progress><b>{{count}}</b></div>{% endfor %}
+<small>One timeline row can carry several MACB flags. Counts can overlap.</small>
+<a href="/investigations?view=analysis">Training and test results ↗</a>
+</section></div>
+{% if ntfs.n %}
+<h2 id="explorer">NTFS records</h2>
+<p>Highest scores first. Normal means below the review threshold. Feature notes describe the record and do not establish intent.</p>
+<form action="{{base}}#explorer">
+<input aria-label="Path" name="q" value="{{q}}" placeholder="Search file name or path">
+<label><input type="checkbox" name="flagged" value="true" {% if flagged %}checked{% endif %}> Flagged only</label>
+<button>Search</button><a href="{{base}}#explorer">Reset</a></form>
+<section tabindex="0" aria-label="NTFS review">
+<table class="ntfs"><thead><tr><th>File / source</th><th>Recorded time</th><th>Score</th><th>Feature context</th></tr></thead>
+<tbody>{% for r in ntfs_rows %}<tr>
+<td><a href="{{base}}/ntfs/{{r.id}}">{{r.path}}</a><small>{{r.source}} · #{{r.eid}} / row {{r.line}}</small></td>
+<td>{{r.stamp or 'Unknown'}}<small>{{r.macb}} · {{r.size if r.size is not none else 'Unknown'}} bytes</small></td>
+<td><strong class="{{'review-flag' if r.flag}}">{{'%.6f'|format(r.score)}}</strong><small>{{'Requires Investigation' if r.flag else 'Normal'}}</small></td>
+<td>{{r.context}}</td></tr>{% else %}<tr><td colspan="4">No matching files.</td></tr>{% endfor %}</tbody></table></section>
+{% if event_page>1 %}<a href="{{request.url.include_query_params(page=event_page-1)}}#explorer">Previous</a>{% endif %}
+{% if ntfs_more %}<a href="{{request.url.include_query_params(page=event_page+1)}}#explorer">Next</a>{% endif %}
+{% elif not legacy %}<p id="explorer">Upload evidence to populate the file explorer.</p>{% endif %}

@@ -15,6 +15,9 @@ from .models import model_registry, predict
 from .schemas import AIInsight, Activity, AnalysisResult, Case, CaseCreate, CaseStatus, CaseUpdate, DashboardSummary, Evidence, EvidenceCreate, ModelInfo, ModelScoreRequest, Priority
 from .store import store
 from .investigation import router as investigations_router
+from .ntfs import router as ntfs_router
+from .images import router as images_router
+from .sequence import router as sequence_router
 from .security import ResourceControls
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -26,6 +29,9 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1
 templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 app.include_router(investigations_router)
+app.include_router(images_router)
+app.include_router(ntfs_router)
+app.include_router(sequence_router)
 
 
 def require_case(case_id: str) -> Case:

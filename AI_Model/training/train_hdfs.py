@@ -37,15 +37,21 @@ def plot_cm(y_true, y_pred, name):
     plt.close(display.figure_)
 
 
-def main():
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    VIZ_DIR.mkdir(parents=True, exist_ok=True)
+def load_blocks():
     labels = pd.read_csv(DATA_DIR / "anomaly_label.csv")
     matrix = pd.read_csv(DATA_DIR / "Event_occurrence_matrix.csv")
     data = matrix.merge(labels, on="BlockId", validate="one_to_one")
     features = [c for c in data.columns if c.startswith("E")]
     X = data[features].astype("float32")
     y = (data["Label_y"] == "Anomaly").astype(int)
+    return X, y
+
+
+def main():
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    VIZ_DIR.mkdir(parents=True, exist_ok=True)
+    X, y = load_blocks()
+    features = list(X.columns)
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=RANDOM_STATE)
 
     models = {

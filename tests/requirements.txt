@@ -1,2 +1,4 @@
 pypdf>=5,<8
 playwright>=1.55,<2
+pyfatfs==1.1.0
+setuptools<81

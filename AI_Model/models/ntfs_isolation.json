@@ -1,0 +1,37 @@
+{
+  "sets": [
+    {
+      "source": "Stolen_Szechuan_Sauce_DC_file",
+      "sha256": "8de02920cb0c02778478d20beef3941a40957f17ba9de0e9e488f2b2b302ec08",
+      "rows": 843863,
+      "sampled": 30000,
+      "used": 16241,
+      "read_seconds": 4.9067875999971875,
+      "seconds": 0.07099499999458203,
+      "flags": 147
+    },
+    {
+      "source": "NIST_Data_Leakage_Case_file",
+      "sha256": "106c47e9da64dfee6fa15393c50fcd343fb2ffa0801872cf64691236c4ff1d14",
+      "rows": 1907945,
+      "sampled": 30000,
+      "used": 11295,
+      "read_seconds": 9.78755739999906,
+      "seconds": 0.046886299998732284,
+      "flags": 308
+    },
+    {
+      "source": "Magnet_CTF_2019_Windows_Desktop_file",
+      "sha256": "738a3021720228a3cfe82ab2dcdd771c7ff1559d54ac69ec26b88120c1e78de4",
+      "rows": 1862397,
+      "sampled": 30000,
+      "used": 18709,
+      "read_seconds": 9.986821200000122,
+      "seconds": 0.07146160000411328,
+      "flags": 2553
+    }
+  ],
+  "threshold": 0.6435982570835268,
+  "fit_seconds": 0.21010930000193184,
+  "model_sha256": "c81e8395ba0b6c6452ed53673a6786e39eeab29b1c226707a6f55168d84ca924"
+}

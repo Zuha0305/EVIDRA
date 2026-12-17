@@ -1,6 +1,7 @@
 """Resource controls for the single-worker, loopback deployment."""
 import asyncio
 import math
+import re
 from time import monotonic
 
 from starlette.datastructures import Headers, MutableHeaders
@@ -55,6 +56,25 @@ class ResourceControls:
             if write:
                 limit = 10*1024*1024 + 65536 if path.endswith("/upload") else 256*1024
                 length = headers.get("content-length")
+                # Let Starlette spool large multipart files instead of buffering the image in RAM.
+                if (re.fullmatch(r"/investigations/[0-9]+/upload",path) and length
+                        and length.isdecimal() and len(length)<=12 and int(length)>limit
+                        and headers.get("content-type","").lower().startswith("multipart/form-data")):
+                    if int(length)>512*1024*1024+65536:
+                        return await reject(413,"Use Disk images for local images larger than 512 MiB")
+                    remaining = int(length)
+                    async def bounded_receive():
+                        nonlocal remaining
+                        try:
+                            async with asyncio.timeout(60):
+                                part = await receive()
+                        except TimeoutError:
+                            return {"type":"http.disconnect"}
+                        remaining -= len(part.get("body",b""))
+                        if remaining < 0:
+                            return {"type":"http.disconnect"}
+                        return part
+                    return await self.app(scope,bounded_receive,secure)
                 if length and (not length.isdecimal() or len(length) > 12 or int(length) > limit):
                     return await reject(413, "Request exceeds size limit")
                 data = bytearray()

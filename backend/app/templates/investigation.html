@@ -1,9 +1,28 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>EVIDRA investigations</title>
-<link rel="stylesheet" href="/static/investigations.css">
-<header><a href="/investigations">Investigations</a> · <a href="/overview">Demo dashboard</a></header>
-{% if case %}<h1>{{case.title}}</h1><section><h2>Upload authentication evidence</h2><p>UTF-8 CSV up to 10 MiB and 100,000 events. Upload a headerless LANL extract or Windows events. Include timestamp with timezone, event_id, username, source_ip and computer.</p><form method="post" action="/investigations/{{case.id}}/upload" enctype="multipart/form-data"><input type="file" name="file" accept=".csv" required><button>Upload and analyze</button></form></section>
-<form method="post" action="/investigations/{{case.id}}/notes"><label>Analyst notes and evidence source <textarea name="body" maxlength="5000">{{note}}</textarea></label> <button>Save notes</button></form><a href="/investigations/{{case.id}}/report.pdf">Download case PDF</a><h2>Evidence</h2>{% for item in evidence %}<section>#{{item.id}} {{item.name}} · {{item.size}} bytes<br><code>{{item.digest}}</code></section>{% endfor %}
-<h2>Authentication findings</h2><section tabindex="0" aria-label="Scrollable results"><table><tr><th>Evidence</th><th>Window start</th><th>Source</th><th>Score</th><th>Review</th></tr>{% for r in scores %}<tr><td>{{r.eid}}</td><td>{{r.utc}}</td><td>{{r.source}}</td><td><meter min="0" max="1" value="{{r.score}}"></meter> {{'%.3f'|format(r.score)}}</td><td>{% if r.account %}Unfamiliar source for {{r.account}}{% elif r.alert %}Unusual logon activity{% else %}Below threshold{% endif %}</td></tr>{% endfor %}</table></section>
-<h2>Event timeline</h2><form><input aria-label="Search event timeline" name="q" value="{{q}}" placeholder="Account, source or event ID"><button>Search</button></form><section tabindex="0" aria-label="Scrollable results"><table><tr><th>Evidence</th><th>UTC or LANL seconds</th><th>Original time</th><th>Source</th><th>Account</th><th>Computer</th><th>Event</th></tr>{% for r in events %}<tr><td>{{r.eid}}</td><td>{{r.utc or 'Review timestamp'}}</td><td>{{r.timestamp}}</td><td>{{r.source or ''}}</td><td>{{r.account or ''}}</td><td>{{r.destination or ''}}</td><td>{{r.event_id}}</td></tr>{% endfor %}</table></section>{% if page>1 %}<a href="?q={{q|urlencode}}&page={{page-1}}">Previous</a>{% endif %} {% if events|length==100 %}<a href="?q={{q|urlencode}}&page={{page+1}}">Next</a>{% endif %}
-<details><summary>Recent case activity</summary>{% for item in history %}<section><strong>{{item.action}}</strong> · {{item.time}}<br><code>{{item.detail}}</code></section>{% endfor %}</details>{% else %}<h1>Forensic investigations</h1><section><form method="post"><label>Case title <input name="title" required maxlength="180"></label> <button>Create investigation</button></form></section>{% for c in cases %}<p><a href="/investigations/{{c.id}}">#{{c.id}} {{c.title}}</a></p>{% endfor %}{% endif %}</html>
-
+{% extends "forensic_base.html" %}
+{% block workspace %}
+{% if case %}
+{% include "ntfs_panel.html" %}
+<h2>Evidence</h2>{% for item in evidence %}<section>#{{item.id}} <a href="{{base}}/evidence/{{item.id}}/original">{{item.name}}</a> · {{item.size}} bytes<br><code>{{item.digest}}</code></section>{% endfor %}
+{% if legacy %}<section id="{{'legacy' if ntfs.n else 'analysis'}}"><h2>Authentication archive</h2><a href="{{base}}/sequence?clock=utc">UTC events</a> · <a href="{{base}}/sequence?clock=lanl">LANL events</a><h2>Isolation Forest</h2>
+<p>{{stats.sources}} sources · 5-minute windows · threshold {{'%.5f'|format(threshold)}}</p>
+<p>Scores reflect unusual activity across logon volume, failures, failure rate, accounts and destinations. Unfamiliar LANL sources can also trigger review. A flag requires investigation.</p>
+{% if evaluation %}<h3>Controlled scenarios · saved evaluation</h3>
+{% for m in evaluation %}<div class="metric">{{m.name}} <progress value="{{m.f1}}" max="1"></progress> F1 {{'%.2f'|format(m.f1)}}</div>
+<small>Precision {{'%.2f'|format(m.precision)}} · Recall {{'%.2f'|format(m.recall)}} · TP {{m.tp}} / FP {{m.fp}} / FN {{m.fn}} / TN {{m.tn}}</small>{% endfor %}
+<p>On a separate LANL validation period the forest alone missed all 19 labeled windows. Scenario results do not predict real-world accuracy.</p>{% endif %}</section>
+<h2>Authentication findings</h2><section tabindex="0" aria-label="Scrollable results"><table><tr><th>Evidence</th><th>Window start</th><th>Source</th><th>Score</th><th>Review</th></tr>{% for r in scores %}<tr><td>{{r.eid}}</td><td>{{r.utc}}</td><td><a href="{{base}}/review?eid={{r.eid}}&source={{r.source|urlencode}}">{{r.source}}</a></td><td><meter min="0" max="1" value="{{r.score}}"></meter> {{'%.3f'|format(r.score)}}</td><td>{% if r.account %}Unfamiliar source for {{r.account}}{% elif r.alert %}Unusual logon activity{% else %}Below threshold{% endif %}</td></tr>{% endfor %}</table></section>
+{% if window_page>1 %}<a href="{{request.url.include_query_params(window_page=window_page-1)}}#analysis">Previous scores</a>{% endif %}
+{% if more_scores %}<a href="{{request.url.include_query_params(window_page=window_page+1)}}#analysis">More scores</a>{% endif %}
+<h2 id="{{'auth-events' if ntfs.n else 'explorer'}}">Event timeline</h2>
+<form action="{{base}}#explorer">
+<label>Search<input name="q" value="{{q}}" placeholder="Any part of a field"></label>
+{% for k,label in [('account','Username'),('source','Source IP or host'),('destination','Computer'),('event_id','Event ID')] %}
+<label>{{label}}<input name="{{k}}" value="{{filters[k]}}"></label>{% endfor %}
+<label>UTC date<input type="date" name="day" value="{{day}}"></label>
+<label><input type="checkbox" name="flagged" value="true" {% if flagged %}checked{% endif %}> Flagged windows only</label>
+<button>Search</button><a href="{{base}}#explorer">Reset</a></form><section tabindex="0" aria-label="Scrollable results"><table><tr><th>Evidence</th><th>UTC or LANL seconds</th><th>Original time</th><th>Source</th><th>Account</th><th>Computer</th><th>Event</th></tr>{% for r in events %}<tr><td><a href="{{base}}/records/{{r.rid}}">#{{r.eid}} · {{r.rid}}</a></td><td>{{r.utc or 'Review timestamp'}}</td><td>{{r.timestamp}}</td><td>{{r.source or ''}}</td><td>{{r.account or ''}}</td><td>{{r.destination or ''}}</td><td>{{r.event_id}}</td></tr>{% endfor %}</table></section>{% if not events %}<p>No matching events.</p>{% endif %}
+{% if event_page>1 %}<a href="{{request.url.include_query_params(page=event_page-1)}}#explorer">Previous</a>{% endif %}
+{% if more %}<a href="{{request.url.include_query_params(page=event_page+1)}}#explorer">Next</a>{% endif %}
+{% endif %}<section id="reports"><h2>// Case report</h2><form method="post" action="/investigations/{{case.id}}/notes"><label>Analyst notes and evidence source <textarea name="body" maxlength="5000">{{note}}</textarea></label> <button>Save notes</button></form><a href="/investigations/{{case.id}}/report.pdf">Download case PDF</a></section><details><summary>Recent case activity</summary>{% for item in history %}<section><strong>{{item.action}}</strong> · {{item.time}}<br><code>{{item.detail}}</code></section>{% endfor %}</details>
+{% else %}
+{% include "live_overview.html" %}{% endif %}{% endblock %}

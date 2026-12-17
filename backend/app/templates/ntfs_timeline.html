@@ -1,0 +1,12 @@
+﻿{% extends "forensic_base.html" %}{% block workspace %}
+<div class="headline"><p>NTFS / EVENT SEQUENCE</p><h1>File activity timeline</h1></div>
+<p>Source times without offsets retain their recorded clock. Offset-aware times use UTC. Confirm the clocks agree before comparing sources. Equal times share a step. {{missing}} missing or placeholder times remain in the explorer.</p>
+{% if groups %}{% include "replay.html" %}<ol class="sequence">
+{% for stamp,items in groups %}<li><h2>{{stamp}}</h2><div class="event-cards">
+{% for r in items %}<a class="event-card {{'flagged' if r.flag}}" href="{{base}}/ntfs/{{r.id}}"><strong>{{r.path}}</strong>
+<span>{% for k,label in labels.items() if k in r.macb %}{{label}}{% if not loop.last %} · {% endif %}{% else %}Activity unspecified{% endfor %}</span>
+<small>Evidence #{{r.eid}} · row {{r.line}} · {{'%.4f'|format(r.score)}} · {{'Requires Investigation' if r.flag else 'Normal'}}</small></a>{% endfor %}
+</div></li>{% endfor %}</ol>
+{% if page>1 %}<a href="?page={{page-1}}">Earlier</a>{% endif %}
+{% if more %}<a rel="next" href="?page={{page+1}}">Later</a>{% endif %}{% else %}<p>No timed file records.</p>{% endif %}
+{% endblock %}

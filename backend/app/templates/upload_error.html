@@ -1,0 +1,7 @@
+{% extends "forensic_base.html" %}
+{% block workspace %}
+<div class="headline"><p>EVIDENCE / IMPORT</p><h1>Upload could not be processed</h1></div>
+<section><p role="alert">{{error}}</p>
+<p>Use an NTFS CSV, one complete DD, or all parts of one E01 image. <a href="{{base}}/images">Read a large local image</a>. Keep the original evidence unchanged.</p>
+<a href="{{base}}">Return to the investigation</a> · <a href="/samples/ntfs_file.csv">Example CSV</a></section>
+{% endblock %}

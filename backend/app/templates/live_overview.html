@@ -1,0 +1,63 @@
+{% set flags = cases|sum(attribute='flags') %}
+{% set windows = cases|sum(attribute='windows') %}
+<div class="headline">
+  <p>WORKSPACE / {{workspace_title|upper}}</p>
+  <h1>{{'Investigation command desk' if view=='overview' else workspace_title}}</h1>
+  <span>{{ {'overview':'Windows file-system forensics · NTFS timeline analysis with Isolation Forest.','cases':'Open an investigation or create a case for new evidence.','evidence':'Select a case to upload NTFS timelines, inspect disk images or download originals.','analysis':'Inspect unusual NTFS records across local investigations.','timeline':'Open a case to replay its recorded events in order.','reports':'Review investigator notes or download a case PDF.'}[view] }}</span>
+</div>
+{% if view in ["analysis","overview"] %}
+<div class="stats">
+{% if view=="analysis" %}
+{% for label,value in [("Analyzed",windows),("Normal",windows-flags),("Flagged",flags),("Anomaly rate",("%.2f%%"|format(100*flags/windows)) if windows else "—")] %}
+<article><small>{{label}}</small><b>{{value}}</b><em>NTFS / ALL CASES</em></article>
+{% endfor %}{% else %}
+{% for icon,label,value,caption in [('▣','Investigations',cases|length,'LOCAL CASES'),('□','Evidence files',cases|sum(attribute='files'),'PRESERVED ORIGINALS'),('◎','NTFS records',windows,'ANALYZED'),('✦','Flagged records',flags,'FOR REVIEW')] %}
+<article><i>{{icon}}</i><small>{{label}}</small><b>{{'{:,}'.format(value)}}</b><em>{{caption}}</em></article>
+{% endfor %}
+{% endif %}</div>
+{% endif %}
+{% if view=="analysis" %}
+<section>
+<h2>Records requiring investigation</h2>
+{% if top %}<table class="ntfs"><tr><th>File / case</th><th>Recorded time</th><th>Score</th><th>Feature context</th></tr>
+{% for r in top %}<tr><td><a href="/investigations/{{r.cid}}/ntfs/{{r.id}}">{{r.path}}</a><small>Case #{{r.cid}}</small></td><td>{{r.stamp or "Unknown"}}</td><td class="review-flag">{{"%.6f"|format(r.score)}}</td><td>{{r.context}}</td></tr>{% endfor %}</table><small>Up to ten highest scores. Open a case below to review all records.</small>
+{% else %}<p>No flagged NTFS records. <a href="/samples/ntfs_file.csv">Download the example CSV</a> to try in a new case.</p>{% endif %}
+</section><section><h2>Isolation Forest · training and testing</h2>
+<a href="/static/ntfs-results.png"><img src="/static/ntfs-results.png" style="width:100%" alt="Training, calibration and testing review rates and speed"></a>
+<p>Three separate forensic cases from <a href="https://data.mendeley.com/datasets/8dfh724hvc/1">Marková et al., Mendeley Data (2024)</a>. The model scores file metadata and MACB activity. A flag asks for review. It does not establish malicious intent.</p>
+<p>The 98th percentile of calibration scores sets the threshold. Ties and differences between cases change the review rate. There are no maliciousness labels to measure accuracy. <a href="/api/ntfs/model">Model metadata and source hashes ↗</a></p>
+</section>{% endif %}
+<div class="{{'grid' if view=='overview' else 'directory'}}">
+<section>
+<h2>// {{'Investigations' if view in ['overview','cases'] else workspace_title}}</h2>
+{% if view in ['overview','cases'] or not cases %}
+<form method="post" action="/investigations">
+<input name="title" placeholder="Case title" aria-label="Case title" required maxlength="180" pattern=".*\S.*">
+<button>Create investigation</button>
+</form>
+{% endif %}
+{% if search %}<p>Results for “{{search}}” · <a href="?view=cases">Clear search</a></p>{% endif %}
+{% for c in cases %}
+{% set url = '/investigations/' ~ c.id %}
+<a class="case" href="{{url}}{{ {'analysis':'#analysis','timeline':'/sequence','reports':'#reports'}.get(view,'') }}">
+<b>#{{c.id}} · {{c.title}}</b><small>{{c.files}} files · {{c.windows}} NTFS records · {{c.flags}} flagged</small>
+</a>
+{% if view=='reports' %}<a href="{{url}}/report.pdf">Download PDF ↓</a>{% endif %}
+{% if view=='evidence' %}<a href="{{url}}/images">Examine disk image →</a>{% endif %}
+{% else %}
+<p>{{'No matching cases.' if search else 'Create your first case, then upload an NTFS FILE timeline.'}}</p>
+{% endfor %}
+</section>
+{% if view=='overview' %}
+<section>
+<h2>// NTFS review</h2>
+<p>{{flags}} of {{windows}} records flagged</p>
+{% for c in (cases|sort(attribute='flags',reverse=true))[:5] if c.windows %}
+<a class="metric" href="/investigations/{{c.id}}?flagged=true#explorer"><span>#{{c.id}}</span><progress value="{{c.flags}}" max="{{c.windows}}"></progress>{{c.flags}} / {{c.windows}}</a>
+{% else %}<p>Review activity appears after analysis.</p>{% endfor %}
+<h2>// Recent activity</h2>
+{% for a in recent %}<a class="activity" href="/investigations/{{a.cid}}"><b>{{a.action}} · #{{a.cid}}</b><small>{{a.time}}</small></a>{% else %}<p>No activity yet.</p>{% endfor %}
+</section>
+{% endif %}
+</div>
+{% if view=='overview' %}<p><a href="/overview">Demo dashboard</a> · Simulated data</p>{% endif %}

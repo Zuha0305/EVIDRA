@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "AI_Model/models/auth_isolation.joblib"
 
 
-def train(path, hours):
+def load_windows(path, hours):
     matrices = [[], [], []]
     rows = 0
     with gzip.open(path, "rt", newline="") as stream:
@@ -30,7 +30,11 @@ def train(path, hours):
                     if action == "LogOn" and result in {"Fail", "Success"} and source != "?":
                         yield int(t), source, user, dest, result
             matrices[split].extend(x[2] for x in aggregate(events()))
-    training, validation, test = map(np.asarray, matrices)
+    return rows, tuple(map(np.asarray, matrices))
+
+
+def train(path, hours):
+    rows, (training, validation, test) = load_windows(path, hours)
     model, device = fit(training)
     threshold = float(np.quantile(-model.score_samples(validation), .99))
     artifact = dict(model=model, threshold=threshold, features=FEATURES)

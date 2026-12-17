@@ -1,0 +1,14 @@
+{% extends "forensic_base.html" %}{% block workspace %}
+<div class="headline"><p>NTFS / RECORD {{r.line}}</p><h1>{{'Requires Investigation' if r.flag else 'Normal'}}</h1></div>
+<section><h2>{{r.path}}</h2><p>{{r.source}} · inode {{r.inode or "Unknown"}} · {{r.allocation}} · {{r.size if r.size is not none else 'Unknown'}} bytes</p>
+<p>Original timestamp · {{r.original or "Missing"}}<br>Timeline · {{r.stamp or "Excluded — missing or placeholder time"}}</p>
+{% for k,label in labels.items() if k in r.macb %}<p>{{k}} · {{label}}</p>{% endfor %}
+<small>The recorded path may identify the MFT or journal itself. Check the original row before attributing activity to a file. Unallocated status alone cannot establish deletion time.</small>
+</section>
+<section><h2>Isolation Forest</h2><p>Score {{'%.6f'|format(r.score)}} · threshold {{'%.6f'|format(run.threshold)}}</p>
+<p>{{r.context}}</p><p>Feature notes provide context, not causal explanations. The score measures rarity, not maliciousness.</p>
+<small>Model SHA-256 · {{run.model_hash}}</small></section>
+<section>{% if image %}<h2>Derived MFT evidence</h2><p><a href="{{base}}/images#job-{{image.id}}">{{image.name}}</a> · partition offset {{image.offset}} bytes · {{image.state}}</p><p>This digest verifies the extracted rows. See the disk examination for the source segment hashes. An unfinished examination has partial coverage.</p>{% else %}<h2>Original evidence</h2>{% endif %}<a href="{{base}}/evidence/{{r.eid}}/original">{{r.name}}</a> · data row {{r.line}}<small>SHA-256 · {{r.digest}} · {{ "Verified" if verified else "Mismatch — check the source" }}</small>
+<details><summary>Original CSV fields</summary><table>{% for key,value in original.items() %}<tr><th>{{key or "Source index"}}</th><td>{{value}}</td></tr>{% endfor %}</table></details></section>
+<a href="{{base}}#explorer">← File explorer</a>
+{% endblock %}
