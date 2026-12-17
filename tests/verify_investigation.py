@@ -28,7 +28,7 @@ class InvestigationTest(unittest.TestCase):
                 port = sock.getsockname()[1]
             url = f"http://127.0.0.1:{port}"
             server = subprocess.Popen([sys.executable, "-m", "uvicorn", "backend.app.main:app",
-                                       "--port", str(port)], cwd=ROOT, env=dict(os.environ, EVIDRA_DB=str(db), EVIDRA_IMAGE_DIR=folder))
+                                       "--port", str(port)], cwd=ROOT, env=dict(os.environ, FORENSIX_DB=str(db), FORENSIX_IMAGE_DIR=folder))
             try:
                 for attempt in range(100):
                     try:
@@ -59,8 +59,15 @@ class InvestigationTest(unittest.TestCase):
                 self.assertIn(b"Review timestamp", html)
                 overview = urllib.request.urlopen(url + "/").read()
                 self.assertIn(b"Investigation command desk", overview)
+                self.assertIn(b"ForensiX", overview)
                 self.assertIn(b"Create investigation", overview)
-                self.assertIn(b"Demo dashboard", overview)
+                self.assertNotIn(b"Demo dashboard", overview)
+                self.assertNotIn(b'href="/docs"', overview)
+                for path in ("/overview", "/cases", "/evidence", "/ai-analysis", "/reports",
+                             "/docs", "/redoc", "/openapi.json"):
+                    with self.assertRaises(urllib.error.HTTPError) as error:
+                        urllib.request.urlopen(url + path)
+                    self.assertEqual(error.exception.code, 404, path)
                 for view in ("cases", "evidence", "analysis", "timeline", "reports"):
                     directory = urllib.request.urlopen(url + "/investigations?view=" + view).read()
                     self.assertIn(b"LOCAL / CASE DATABASE", directory)
@@ -102,10 +109,10 @@ class InvestigationTest(unittest.TestCase):
                     conn.commit()
                 checked = PdfReader(io.BytesIO(urllib.request.urlopen(case + "/report.pdf").read()))
                 self.assertIn("verified: False", " ".join(p.extract_text() for p in checked.pages))
-                if os.environ.get("EVIDRA_SCREENSHOT"):
-                    subprocess.run([os.environ["EVIDRA_BROWSER"], "--headless", "--disable-gpu",
+                if os.environ.get("FORENSIX_SCREENSHOT"):
+                    subprocess.run([os.environ["FORENSIX_BROWSER"], "--headless", "--disable-gpu",
                                     "--no-first-run", "--user-data-dir=" + str(Path(folder)/"browser"),
-                                    "--window-size=1280,1200", "--screenshot=" + os.environ["EVIDRA_SCREENSHOT"],
+                                    "--window-size=1280,1200", "--screenshot=" + os.environ["FORENSIX_SCREENSHOT"],
                                     case], timeout=45, check=True)
             finally:
                 server.terminate()

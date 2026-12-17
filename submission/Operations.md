@@ -1,6 +1,6 @@
 # Operating scope
 
-Run EVIDRA on loopback with one worker and a trusted workstation account. Anyone with local app access can read or modify cases. The host operating system controls database access, backups and disk encryption. A shared deployment would require authenticated users, case authorization, TLS and centrally enforced quotas.
+Run ForensiX on loopback with one worker and a trusted workstation account. Anyone with local app access can read or modify cases. The host operating system controls database access, backups and disk encryption. A shared deployment would require authenticated users, case authorization, TLS and centrally enforced quotas.
 
 ## Detection validation
 

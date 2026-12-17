@@ -16,3 +16,4 @@ AI_Model/dataset/LogHub/
 AI_Model/visualizations/*.png
 AI_Model/visualizations/*.jpg
 submission/EVIDRA.zip
+.forensix-env/

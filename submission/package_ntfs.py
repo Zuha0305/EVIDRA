@@ -17,7 +17,7 @@ INCLUDE = (
 
 
 def build():
-    dest = ROOT/"submission/EVIDRA-NTFS.zip"
+    dest = ROOT/"submission/ForensiX-NTFS.zip"
     with ZipFile(dest, "w", ZIP_DEFLATED) as archive:
         for pattern in INCLUDE:
             paths = sorted(ROOT.glob(pattern))

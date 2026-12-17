@@ -34,7 +34,7 @@ class ParserDiagnostics(logging.Handler):
 
 
 def image_dir():
-    return Path(os.getenv("EVIDRA_IMAGE_DIR", Path.home() / "Downloads")).resolve()
+    return Path(os.getenv("FORENSIX_IMAGE_DIR", os.getenv("EVIDRA_IMAGE_DIR", Path.home() / "Downloads"))).resolve()
 
 
 def candidates():
@@ -199,7 +199,7 @@ def examine(job, cid, name):
                         elif path.stat().st_size > CAP:
                             status = "Security.evtx exceeds 128 MiB examination limit"
                         else:
-                            dbpath = Path(os.getenv("EVIDRA_DB", "local-data/cases.sqlite")).resolve()
+                            dbpath = Path(os.getenv("FORENSIX_DB", os.getenv("EVIDRA_DB", "local-data/cases.sqlite"))).resolve()
                             if shutil.disk_usage(dbpath.parent).free < path.stat().st_size*6 + 64*1024*1024:
                                 raise OSError("Insufficient database disk space")
                             with path.open("rb") as stream:

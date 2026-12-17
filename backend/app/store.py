@@ -32,8 +32,8 @@ class ForensicsStore:
         ]
         self.activities: list[Activity] = [
             Activity(id="ACT-0003", kind="evidence_added", message="12 evidence files were added", case_id="EV-2026-0048", actor="Sarah Rahman", created_at=now - timedelta(minutes=18)),
-            Activity(id="ACT-0002", kind="analysis_complete", message="AI completed timeline analysis", case_id="EV-2026-0039", actor="Evidra AI", created_at=now - timedelta(minutes=42)),
-            Activity(id="ACT-0001", kind="integrity_verified", message="Chain of custody verified for 28 items", case_id="EV-2026-0041", actor="Evidra Integrity", created_at=now - timedelta(hours=1)),
+            Activity(id="ACT-0002", kind="analysis_complete", message="AI completed timeline analysis", case_id="EV-2026-0039", actor="ForensiX AI", created_at=now - timedelta(minutes=42)),
+            Activity(id="ACT-0001", kind="integrity_verified", message="Chain of custody verified for 28 items", case_id="EV-2026-0041", actor="ForensiX Integrity", created_at=now - timedelta(hours=1)),
         ]
 
     def list_cases(self, status: CaseStatus | None = None) -> list[Case]:
@@ -65,7 +65,7 @@ class ForensicsStore:
         now = utcnow()
         insight = AIInsight(id=f"INS-{next(self._insight_sequence):04d}", case_id=case.id, kind="relationship", title="New evidence relationship detected", detail=f"AI found a linked entity pattern across {case.evidence_count} evidence items in {case.title}.", confidence=.91, created_at=now)
         self.insights.insert(0, insight)
-        self.add_activity("analysis_complete", "AI completed relationship analysis", case.id, "Evidra AI")
+        self.add_activity("analysis_complete", "AI completed relationship analysis", case.id, "ForensiX AI")
         return insight
 
     def add_activity(self, kind: str, message: str, case_id: str | None, actor: str) -> Activity:

@@ -35,7 +35,7 @@ def authentication_model():
 
 @contextmanager
 def database():
-    path = Path(os.environ.get("EVIDRA_DB", ROOT / "local-data/cases.sqlite"))
+    path = Path(os.getenv("FORENSIX_DB", os.getenv("EVIDRA_DB", ROOT / "local-data/cases.sqlite")))
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=30)
     db.row_factory = sqlite3.Row

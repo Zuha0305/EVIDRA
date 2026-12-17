@@ -1,4 +1,4 @@
-"""Exercise a disposable, loopback-only EVIDRA instance with bounded traffic."""
+"""Exercise a disposable, loopback-only ForensiX instance with bounded traffic."""
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -26,7 +26,7 @@ def verify():
         url = f"http://127.0.0.1:{port}"
         server = subprocess.Popen([sys.executable, "-m", "uvicorn", "backend.app.main:app",
                                    "--host", "127.0.0.1", "--port", str(port), "--no-access-log"],
-                                  cwd=ROOT, env=dict(os.environ, EVIDRA_DB=str(Path(directory)/"case.db")))
+                                  cwd=ROOT, env=dict(os.environ, FORENSIX_DB=str(Path(directory)/"case.db")))
         try:
             for _ in range(100):
                 try:
@@ -64,8 +64,8 @@ def verify():
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     assert page.get_by_text("Upload and analyze", exact=True).is_visible()
                     widths.append(width)
-                    if width == 1366 and os.environ.get("EVIDRA_SCREENSHOT"):
-                        page.screenshot(path=os.environ["EVIDRA_SCREENSHOT"])
+                    if width == 1366 and os.environ.get("FORENSIX_SCREENSHOT"):
+                        page.screenshot(path=os.environ["FORENSIX_SCREENSHOT"])
                 browser.close()
 
             def export_pdf(_):

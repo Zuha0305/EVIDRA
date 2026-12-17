@@ -42,7 +42,7 @@ def verify(path):
             port=sock.getsockname()[1]
         base=f"http://127.0.0.1:{port}"
         server=subprocess.Popen([sys.executable,"-m","uvicorn","backend.app.main:app","--port",str(port),
-            "--log-level","warning"],cwd=ROOT,env=dict(os.environ,EVIDRA_DB=str(db),EVIDRA_IMAGE_DIR=folder))
+            "--log-level","warning"],cwd=ROOT,env=dict(os.environ,FORENSIX_DB=str(db),FORENSIX_IMAGE_DIR=folder))
         def get(route,data=None,headers=None):
             with urlopen(Request(base+route,data,headers or {}),timeout=60) as response:
                 return response.read()

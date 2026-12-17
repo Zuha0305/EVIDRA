@@ -1,1 +1,1 @@
-"""Evidra forensic intelligence API."""
+"""ForensiX forensic intelligence API."""

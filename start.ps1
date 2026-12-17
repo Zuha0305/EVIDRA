@@ -1,4 +1,4 @@
-# Run .\start.ps1 to serve EVIDRA, or .\start.ps1 -Check to test and exit.
+# Run .\start.ps1 to serve ForensiX, or .\start.ps1 -Check to test and exit.
 param([switch]$Check)
 
 $ErrorActionPreference = 'Stop'
@@ -9,7 +9,10 @@ foreach ($listener in $listeners) {
     }
 }
 
-$envDir = Join-Path $PSScriptRoot '.evidra-env'
+$envDir = Join-Path $PSScriptRoot '.forensix-env'
+if (!(Test-Path -LiteralPath $envDir) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot '.evidra-env'))) {
+    $envDir = Join-Path $PSScriptRoot '.evidra-env'
+}
 $python = Join-Path $envDir 'Scripts\python.exe'
 if (!(Test-Path -LiteralPath $python)) {
     & py.exe -3.13 -m venv $envDir
@@ -37,8 +40,7 @@ try {
                 Start-Sleep -Milliseconds 500
                 continue
             }
-            Write-Host 'EVIDRA is ready at http://127.0.0.1:8000/'
-            Write-Host 'API docs at http://127.0.0.1:8000/docs'
+            Write-Host 'ForensiX is ready at http://127.0.0.1:8000/'
             if ($Check) { break }
             $ready = $true
             Write-Host 'Press Ctrl+C to stop the server.'

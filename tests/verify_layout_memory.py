@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     (root/"invalid.mem").write_bytes(bytes(65536))
     url=f"http://127.0.0.1:{port}/investigations"
     server=subprocess.Popen([sys.executable,"-m","uvicorn","backend.app.main:app","--port",str(port),"--log-level","error"],
-        env=dict(os.environ,EVIDRA_DB=str(root/"test.sqlite"),EVIDRA_MEMORY_DIR=temp))
+        env=dict(os.environ,FORENSIX_DB=str(root/"test.sqlite"),FORENSIX_MEMORY_DIR=temp))
     try:
         browser=pw.chromium.launch(channel="chrome",headless=True)
         p=browser.new_page()

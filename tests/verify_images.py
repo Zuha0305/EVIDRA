@@ -25,7 +25,7 @@ def wrap_e01(raw, target, segment=1, total=None, more=False):
             end = start if kind in (b"done",b"next") else start + size
             f.write(checksum(struct.pack("<16sQQ40x",kind,end,size)))
             f.write(payload)
-        section(b"header",zlib.compress(b"1\nmain\nc\nEVIDRA test fixture\n"))
+        section(b"header",zlib.compress(b"1\nmain\nc\nForensiX test fixture\n"))
         volume = struct.pack("<IIIIQ",1,((total or len(raw))+32767)//32768,64,512,(total or len(raw))//512)
         section(b"volume",checksum(volume.ljust(1048,b"\0")))
         base = f.tell()+76
@@ -69,7 +69,7 @@ def verify(log):
     import io
     with tempfile.TemporaryDirectory() as folder:
         root=Path(folder)
-        os.environ.update(EVIDRA_IMAGE_DIR=folder,EVIDRA_DB=str(root/"tests.sqlite"))
+        os.environ.update(FORENSIX_IMAGE_DIR=folder,FORENSIX_DB=str(root/"tests.sqlite"))
         build(log,root)
         disk=(root/"known.dd").read_bytes()
         mbr=bytearray(2048*512)

@@ -1,1 +1,1 @@
-"""EVIDRA workflow checks and evaluation scenarios."""
+"""ForensiX workflow checks and evaluation scenarios."""

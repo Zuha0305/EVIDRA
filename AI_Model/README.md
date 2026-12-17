@@ -1,4 +1,4 @@
-# EVIDRA · NTFS Isolation Forest
+# ForensiX · NTFS Isolation Forest
 
 ## Data and licensing
 

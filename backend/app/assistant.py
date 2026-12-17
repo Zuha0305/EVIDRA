@@ -5,7 +5,7 @@ from .store import store
 
 
 def answer(question: str) -> str:
-    """Small deterministic assistant grounded in local Evidra data and model metadata."""
+    """Small deterministic assistant grounded in local ForensiX data and model metadata."""
     query = question.strip().lower()
     summary = store.dashboard()
     models = {item["id"]: item for item in model_registry()}

@@ -2,7 +2,7 @@
 <div class="headline"><p>WINDOWS / VOLATILITY 3</p><h1>Memory analysis</h1>
 <span>Inspect a captured RAM image. Results describe the capture and are separate from NTFS anomaly scores.</span></div>
 <section><h2>Examine a local capture</h2>
-<p>Place a Windows memory dump (.mem, .raw, .vmem, .dmp or .bin) in Downloads on the server or set EVIDRA_MEMORY_DIR. Keep companion files together.</p>
+<p>Place a Windows memory dump (.mem, .raw, .vmem, .dmp or .bin) in Downloads on the server or set FORENSIX_MEMORY_DIR. Keep companion files together.</p>
 {% if files %}<form method="post" action="{{base}}/memory">
 <label>Memory dump<select required name="name">{% for name in files %}<option>{{name}}</option>{% endfor %}</select></label>
 <label>Volatility plugin<select name="plugin">{% for key,label in plugins.items() %}<option value="{{key}}">{{label}}</option>{% endfor %}</select></label>

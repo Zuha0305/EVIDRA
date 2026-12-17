@@ -53,7 +53,7 @@ class NtfsTest(unittest.TestCase):
             url=f"http://127.0.0.1:{port}"
             server=subprocess.Popen([sys.executable,"-m","uvicorn","backend.app.main:app",
                 "--port",str(port),"--log-level","warning"],cwd=ROOT,
-                env=dict(os.environ,EVIDRA_DB=str(db),EVIDRA_IMAGE_DIR=folder))
+                env=dict(os.environ,FORENSIX_DB=str(db),FORENSIX_IMAGE_DIR=folder))
             def get(path,body=None):
                 return urllib.request.urlopen(url+path,body,timeout=45).read()
             def upload(raw,accept="application/json"):
@@ -111,7 +111,7 @@ class NtfsTest(unittest.TestCase):
                     self.assertIn(term,text)
                 self.assertNotIn("LANL",text)
                 self.assertIn("Anomaly score",text)
-                if os.environ.get("EVIDRA_EXAMPLE_PDF"):
+                if os.environ.get("FORENSIX_EXAMPLE_PDF"):
                     (ROOT/"submission/NTFS-example.pdf").write_bytes(get(root+"/report.pdf"))
                 print("HTTP validated",len(scores),"scores,",sum(r[1] for r in saved),"flags,",len(pdf.pages),"PDF pages")
             finally:

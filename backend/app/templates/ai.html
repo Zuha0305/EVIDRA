@@ -9,7 +9,7 @@
   {% endif %}
 </section>
 <section class="local-assistant">
-  <div><p>LOCAL EVIDRA ASSISTANT</p><h2>Ask your investigation workspace.</h2><span>Grounded only in local case data, evidence totals, model metadata, and recorded insights.</span></div>
+  <div><p>LOCAL ForensiX ASSISTANT</p><h2>Ask your investigation workspace.</h2><span>Grounded only in local case data, evidence totals, model metadata, and recorded insights.</span></div>
   <form method="post" action="/web/assistant"><input name="question" value="{{ assistant_question or '' }}" placeholder="e.g. What is the HDFS model accuracy?" required><button>Ask assistant →</button></form>
   {% if assistant_answer %}<div class="assistant-answer"><b>GROUNDED RESPONSE</b><p>{{ assistant_answer }}</p></div>{% endif %}
 </section>

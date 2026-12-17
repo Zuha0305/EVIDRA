@@ -19,7 +19,7 @@ ax.bar_label(bars)
 ax.set(ylabel="Flagged source windows", title=f"Held-out alert volume across {metrics['windows'][2]:,} windows")
 plot.savefig(OUT / "evaluation.png")
 chapters = [
-    ("Introduction", "EVIDRA preserves uploaded authentication evidence and helps an investigator identify unusual source activity. The input is previously collected data."),
+    ("Introduction", "ForensiX preserves uploaded authentication evidence and helps an investigator identify unusual source activity. The input is previously collected data."),
     ("Literature review", "Liu, Ting and Zhou introduced Isolation Forest in 2008 (doi.org/10.1109/ICDM.2008.17). Short expected random partition paths indicate unusual observations. LANL documents the public event schema at csr.lanl.gov/data/cyber1/."),
     ("Methodology", "Preserve original bytes in SQLite and record SHA-256. Parse the CSV, retain raw times, normalize offset timestamps and order events. LANL timestamps remain collection-relative. Aggregate logons by source and five-minute window."),
     ("Dataset", f"The first six hours comprise {metrics['raw_rows']:,} LANL events. Four hours train the forest, one calibrates the threshold and one tests alert volume. A separate controlled Windows CSV includes routine activity, a failure burst followed by success, and a missing timestamp."),
@@ -31,7 +31,7 @@ chapters = [
 with PdfPages(OUT / "Project-report.pdf") as pdf:
     for start in (0, 4):
         fig = Figure(figsize=(8.27, 11.69))
-        fig.text(.08, .94, "EVIDRA authentication investigations", size=18)
+        fig.text(.08, .94, "ForensiX authentication investigations", size=18)
         for index, (title, body) in enumerate(chapters[start:start+4]):
             y = .85 - index * .20
             fig.text(.08, y, title, size=14)
@@ -67,7 +67,7 @@ with PdfPages(OUT / "Project-report.pdf") as pdf:
     fig.subplots().imshow(imread(ROOT / "samples/investigation.png"))
     fig.axes[0].axis("off")
     pdf.savefig(fig)
-with zipfile.ZipFile(OUT / "EVIDRA.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+with zipfile.ZipFile(OUT / "ForensiX.zip", "w", zipfile.ZIP_DEFLATED) as archive:
     for pattern in ("README.md","requirements.txt","start.ps1","backend/app/**/*","AI_Model/training/*.py",
                     "AI_Model/models/*","samples/*","tests/*.py","tests/requirements.txt","submission/*.pdf","submission/*.png","submission/*.json","submission/*.md",
                     "submission/build.py","frontend/src/**/*","frontend/public/**/*","frontend/*.json",

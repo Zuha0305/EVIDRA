@@ -21,7 +21,7 @@ worker = Lock()
 
 
 def sources():
-    root = Path(os.getenv("EVIDRA_MEMORY_DIR", Path.home()/"Downloads")).resolve()
+    root = Path(os.getenv("FORENSIX_MEMORY_DIR", os.getenv("EVIDRA_MEMORY_DIR", Path.home()/"Downloads"))).resolve()
     if not root.is_dir():
         return {}
     return {p.name:p for p in root.iterdir() if p.suffix.lower() in
