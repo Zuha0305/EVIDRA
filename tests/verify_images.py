@@ -14,19 +14,19 @@ def checksum(data):
     return data + struct.pack("<I",zlib.adler32(data))
 
 
-def wrap_e01(raw, target):
-    """Construct a single-segment EWF1 test container with compressed 32 KiB chunks."""
+def wrap_e01(raw, target, segment=1, total=None, more=False):
+    """Construct an EWF1 test segment with compressed 32 KiB chunks."""
     chunks = [zlib.compress(raw[i:i+32768]) for i in range(0,len(raw),32768)]
     with target.open("wb") as f:
-        f.write(struct.pack("<8sBHH",b"EVF\t\r\n\xff\0",1,1,0))
+        f.write(struct.pack("<8sBHH",b"EVF\t\r\n\xff\0",1,segment,0))
         def section(kind, payload):
             start = f.tell()
             size = 76 + len(payload)
-            end = start if kind == b"done" else start + size
+            end = start if kind in (b"done",b"next") else start + size
             f.write(checksum(struct.pack("<16sQQ40x",kind,end,size)))
             f.write(payload)
         section(b"header",zlib.compress(b"1\nmain\nc\nEVIDRA test fixture\n"))
-        volume = struct.pack("<IIIIQ",1,len(chunks),64,512,len(raw)//512)
+        volume = struct.pack("<IIIIQ",1,((total or len(raw))+32767)//32768,64,512,(total or len(raw))//512)
         section(b"volume",checksum(volume.ljust(1048,b"\0")))
         base = f.tell()+76
         offsets, cursor = [],0
@@ -38,7 +38,7 @@ def wrap_e01(raw, target):
         table=checksum(struct.pack("<IIQI",len(chunks),0,base,0))+checksum(entries)
         section(b"table",table)
         section(b"table2",table)
-        section(b"done",b"")
+        section(b"next" if more else b"done",b"")
 
 
 def build(log,out):

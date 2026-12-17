@@ -2,6 +2,7 @@
   const panel = document.querySelector("#replay");
   const get = id => panel.querySelector("#" + id);
   const scene = get("scene"), play = get("play"), advance = get("advance");
+  const history = [], back = get("backstep");
   let queue = [], next, timer, running = false, step = 0, previous = "";
   function append(doc) {
     queue.push(...doc.querySelectorAll(".sequence li"));
@@ -13,7 +14,7 @@
     play.textContent = "Play";
   }
   async function show() {
-    advance.disabled = play.disabled = get("restart").disabled = true;
+    back.disabled = advance.disabled = play.disabled = get("restart").disabled = true;
     try {
       const time = item => item.querySelector("h2").textContent;
       // Look ahead across page boundaries before assigning a step.
@@ -25,9 +26,12 @@
         append(doc);
       }
       const current = time(queue[0]);
+      history.push({previous, items:[]});
       scene.replaceChildren();
       while (queue.length && time(queue[0]) === current) {
-        const cards = queue.shift().querySelector(".event-cards");
+        const group = queue.shift();
+        history.at(-1).items.push(group);
+        const cards = group.cloneNode(true).querySelector(".event-cards");
         while (cards.firstChild) scene.append(cards.firstChild);
       }
       get("position").textContent = [
@@ -42,10 +46,19 @@
       pause();
       get("position").textContent = "Could not load the next records. Retry with Next step.";
     }
+    back.disabled = history.length < 2;
     get("restart").disabled = false;
     advance.disabled = play.disabled = !queue.length;
     if (running) timer = setTimeout(show, Number(get("pace").value));
   }
+  back.onclick = () => {
+    pause();
+    const [prior, current] = history.splice(-2);
+    queue = prior.items.concat(current.items, queue);
+    previous = prior.previous;
+    step -= 2;
+    show();
+  };
   play.onclick = () => {
     if (running) return pause();
     running = true;

@@ -27,7 +27,7 @@
 <a href="/investigations?view=analysis">Training and test results ↗</a>
 </section></div>
 {% if ntfs.n %}
-<h2 id="explorer">NTFS records</h2>
+{% include "local_review.html" %}<h2 id="explorer">NTFS records</h2>
 <p>Highest scores first. Normal means below the review threshold. Feature notes describe the record and do not establish intent.</p>
 <form action="{{base}}#explorer">
 <input aria-label="Path" name="q" value="{{q}}" placeholder="Search file name or path">

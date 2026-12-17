@@ -1,0 +1,1 @@
+setTimeout(() => { if (!document.querySelector('form:focus-within')) location.reload(); }, 6000);

@@ -12,3 +12,4 @@ python-multipart>=0.0.20,<1.0
 dissect.target==3.25.1
 dissect.eventlog==3.11
 dissect.fat==3.13
+volatility3==2.28.2

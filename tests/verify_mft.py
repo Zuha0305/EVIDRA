@@ -1,4 +1,4 @@
-﻿"""Integration fixture: Fox-IT dissect.ntfs tests/_data/ntfs.bin.gz (unmodified)."""
+"""Integration fixture: Fox-IT dissect.ntfs tests/_data/ntfs.bin.gz (unmodified)."""
 import gzip
 import hashlib
 import io
@@ -29,6 +29,9 @@ def verify(path):
         db=temp/"cases.sqlite"
         e01=temp/"test.E01"
         wrap_e01(raw,e01)
+        split = 32*32768
+        wrap_e01(raw[:split],temp/"split.E01",total=len(raw),more=True)
+        wrap_e01(raw[split:],temp/"split.E02",total=len(raw),segment=2)
         header=bytearray(1048576)
         header[446:462]=struct.pack("<B3sB3sII",0,bytes(3),7,bytes(3),2048,len(raw)//512)
         header[510:512]=b"\x55\xaa"
@@ -44,6 +47,8 @@ def verify(path):
             with urlopen(Request(base+route,data,headers or {}),timeout=60) as response:
                 return response.read()
         def upload(name,data):
+            if name=="split.E01":
+                data+=b'\r\n--xyz\r\nContent-Disposition: form-data; name="file"; filename="split.E02"\r\nContent-Type: application/octet-stream\r\n\r\n'+(temp/"split.E02").read_bytes()
             return get("/investigations/1/upload",f'--xyz\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: application/octet-stream\r\n\r\n'.encode()+data+b"\r\n--xyz--\r\n",{"Content-Type":"multipart/form-data; boundary=xyz"})
         try:
             for _ in range(100):
@@ -61,7 +66,7 @@ def verify(path):
             except HTTPError as exc:
                 assert exc.code==422 and b"broken.E02" in exc.read()
             reference=None
-            for job,name,data,offset in [(1,"part.dd",dd,1048576),(2,"test.E01",e01.read_bytes(),0),(3,"local.dd",None,0)]:
+            for job,name,data,offset in [(1,"part.dd",dd,1048576),(2,"test.E01",e01.read_bytes(),0),(3,"local.dd",None,0),(4,"split.E01",(temp/"split.E01").read_bytes(),0)]:
                 if data: upload(name,data)
                 else: get("/investigations/1/images",b"name=local.dd")
                 with closing(sqlite3.connect(db)) as conn:
@@ -87,6 +92,13 @@ def verify(path):
                     print(name,len(rows),"scored",sum(r[-1] for r in rows),"flags",flush=True)
                 assert b"file observations" in get("/investigations/1/images")
             assert b"Derived MFT evidence" in get("/investigations/1/ntfs/1")
+            filtered=get("/investigations/1/sequence?flagged=1")
+            assert b"Generate short review" in filtered and b"Requires Investigation" in filtered and b"Normal</small>" not in filtered
+            if os.getenv("TEST_OLLAMA"):
+                import json
+                review=json.loads(get("/investigations/1/ntfs-review",b""))
+                assert len(review["ids"])==8 and review["review"]
+                print(review)
             assert b"File activity timeline" in get("/investigations/1/sequence")
             text=" ".join(p.extract_text() for p in PdfReader(io.BytesIO(get("/investigations/1/report.pdf"))).pages)
             assert "Derived MFT" in text and "part.dd" in text and "test.E01" in text

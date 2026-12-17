@@ -11,7 +11,7 @@ INCLUDE = (
     "AI_Model/training/train_auth.py", "AI_Model/training/gpu_forest.py",
     "samples/ntfs_file.csv", "samples/auth-demo.csv", "samples/lanl-auth.csv",
     "tests/requirements.txt", "tests/__init__.py", "tests/verify_ntfs.py",
-    "tests/verify_mft.py", "tests/verify_images.py", "tests/verify_investigation.py",
+    "tests/verify_layout_memory.py", "tests/verify_mft.py", "tests/verify_images.py", "tests/verify_investigation.py",
     "submission/NTFS-example.pdf", "submission/scenarios.json", "submission/package_ntfs.py",
 )
 

@@ -7,8 +7,8 @@
 {% set nav = [('Overview','/investigations','▦'),('Cases','/investigations?view=cases','▣')] %}
 {% if case %}
   {% set route = request.url.path.split('/')[-1] %}
-  {% set workspace_title = {'sequence':'Event sequence','files':'Disk images','images':'Disk images','review':'AI Analysis','records':'Explorer'}.get(route,'Explorer' if '/records/' in request.url.path or '/ntfs/' in request.url.path else 'Evidence') %}
-  {% set nav = nav + [('Evidence',base,'⌕'),('AI Analysis',base ~ '#analysis','✦'),('Explorer',base ~ '#explorer','◎'),('Event sequence',base ~ '/sequence','◷'),('Disk images',base ~ '/images','◈'),('Reports',base ~ '#reports','▤')] %}
+  {% set workspace_title = {'memory':'Memory', 'sequence':'Event sequence','files':'Disk images','images':'Disk images','review':'AI Analysis','records':'Explorer'}.get(route,'Explorer' if '/records/' in request.url.path or '/ntfs/' in request.url.path else 'Evidence') %}
+  {% set nav = nav + [('Evidence',base,'⌕'),('AI Analysis',base ~ '#analysis','✦'),('Explorer',base ~ '#explorer','◎'),('Event sequence',base ~ '/sequence','◷'),('Disk images',base ~ '/images','◈'),('Memory',base ~ '/memory','▥'),('Reports',base ~ '#reports','▤')] %}
 {% else %}
   {% set workspace_title = views[view] %}
   {% set nav = nav + [('Evidence','?view=evidence','⌕'),('AI Analysis','?view=analysis','✦'),('Event sequence','?view=timeline','◷'),('Reports','?view=reports','▤')] %}

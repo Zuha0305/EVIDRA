@@ -18,6 +18,7 @@ from .investigation import router as investigations_router
 from .ntfs import router as ntfs_router
 from .images import router as images_router
 from .sequence import router as sequence_router
+from .memory import router as memory_router
 from .security import ResourceControls
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -30,6 +31,7 @@ templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 app.include_router(investigations_router)
 app.include_router(images_router)
+app.include_router(memory_router)
 app.include_router(ntfs_router)
 app.include_router(sequence_router)
 

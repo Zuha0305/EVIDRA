@@ -1,0 +1,22 @@
+{% extends "forensic_base.html" %}{% block workspace %}
+<div class="headline"><p>WINDOWS / VOLATILITY 3</p><h1>Memory analysis</h1>
+<span>Inspect a captured RAM image. Results describe the capture and are separate from NTFS anomaly scores.</span></div>
+<section><h2>Examine a local capture</h2>
+<p>Place a Windows memory dump (.mem, .raw, .vmem, .dmp or .bin) in Downloads on the server or set EVIDRA_MEMORY_DIR. Keep companion files together.</p>
+{% if files %}<form method="post" action="{{base}}/memory">
+<label>Memory dump<select required name="name">{% for name in files %}<option>{{name}}</option>{% endfor %}</select></label>
+<label>Volatility plugin<select name="plugin">{% for key,label in plugins.items() %}<option value="{{key}}">{{label}}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="online" value="true"> Allow online symbol lookup</label>
+<button>Run analysis</button></form>{% else %}<p>No matching dumps found. <a href="{{base}}/memory">Refresh files</a></p>{% endif %}
+<small>Offline runs need cached symbols. Online lookup can send symbol identifiers to symbol providers. Analysis reads the source locally and checks SHA-256 before and after a successful run.</small></section>
+{% if jobs %}<nav class="tracks">{% for j in jobs %}<a href="?job={{j.id}}" {% if j.id==result.id %}aria-current="page"{% endif %}>#{{j.id}} · {{j.plugin}} · {{j.state}}</a>{% endfor %}</nav>
+<section><h2>{{result.name}} · {{plugins[result.plugin]}}</h2>
+<p role="status">{{result.state}} · {{result.message}}</p>
+{% if result.digest %}<small>SHA-256 · {{result.digest}}</small>{% endif %}
+{% if result.state=='Running' %}<a href="?job={{result.id}}">Check progress</a><script defer src="/static/memory.js"></script>{% endif %}
+{% if result.state=='Complete' %}<nav class="tracks"><a href="?job={{result.id}}&amp;download=true">Export JSON ↓</a>
+{% if page>1 %}<a href="?job={{result.id}}&amp;page={{page-1}}">Previous</a>{% endif %}
+{% if more %}<a href="?job={{result.id}}&amp;page={{page+1}}">Next</a>{% endif %}</nav>
+{% if rows %}<div class="memory-scroll" tabindex="0"><table><thead><tr>{% for k in columns %}<th>{{k}}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr>{% for k in columns %}<td>{{row.get(k,'—')}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endif %}</section>{% endif %}{% endblock %}

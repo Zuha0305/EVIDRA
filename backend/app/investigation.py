@@ -42,6 +42,8 @@ def database():
     try:
         with db:
             db.executescript(ntfs.SCHEMA + """
+                CREATE TABLE IF NOT EXISTS memory_jobs(id INTEGER PRIMARY KEY,cid INTEGER,name TEXT,
+                    plugin TEXT,state TEXT,owner TEXT,message TEXT,digest TEXT,data TEXT);
                 CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY, title TEXT);
                 CREATE TABLE IF NOT EXISTS evidence(id INTEGER PRIMARY KEY, cid INTEGER, name TEXT, digest TEXT, original BLOB);
                 CREATE TABLE IF NOT EXISTS events(eid INTEGER, timestamp TEXT, seconds INTEGER, source TEXT, account TEXT, destination TEXT, event_id TEXT, outcome TEXT);

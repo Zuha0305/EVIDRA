@@ -120,11 +120,30 @@ def record(request:Request,cid:int,rid:int):
 
 def timeline(request,cid,page):
     from .investigation import database,case_record,templates
+    flagged = request.query_params.get("flagged") == "1"
+    where = JOIN + (" AND r.flag=1" if flagged else "")
     with database() as db:
         case=case_record(db,cid)
-        rows=db.execute("SELECT r.*"+JOIN+" AND stamp IS NOT NULL ORDER BY stamp,r.eid,line LIMIT 51 OFFSET ?",
+        rows=db.execute("SELECT r.*"+where+" AND stamp IS NOT NULL ORDER BY stamp,r.eid,line LIMIT 51 OFFSET ?",
                         (cid,(page-1)*50)).fetchall()
         stats=summary(db,cid)
     groups=[(stamp,list(items)) for stamp,items in groupby(rows[:50],lambda r:r["stamp"])]
     return templates.TemplateResponse(request,"ntfs_timeline.html",dict(case=case,groups=groups,
-        missing=stats["n"]-stats["timed"],page=page,more=len(rows)>50,labels=ACTIVITY))
+        flagged=flagged,stats=stats,missing=stats["n"]-stats["timed"],page=page,more=len(rows)>50,labels=ACTIVITY))
+
+
+@router.post("/investigations/{cid}/ntfs-review")
+def case_review(cid:int):
+    from .investigation import database, case_record
+    from . import local_review
+    with database() as db:
+        case_record(db,cid)
+        stats = summary(db,cid)
+        rows = db.execute("SELECT r.*"+JOIN+" AND r.flag=? ORDER BY r.score DESC,r.id LIMIT 10",
+                          (cid,int(bool(stats["flags"])))).fetchall()
+    if not rows:
+        raise HTTPException(422,"No scored records")
+    try:
+        return dict(review=local_review.generate(stats,rows),ids=[r["id"] for r in rows])
+    except (OSError,local_review.HTTPException,ValueError,KeyError,TypeError,AttributeError):
+        raise HTTPException(503,"Local review unavailable")

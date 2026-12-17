@@ -20,7 +20,7 @@ EVIDRA reads accessible NTFS volumes without mounting the disk. It groups equal 
 
 The app checkpoints scoring in batches of 2,048 MFT slots. Interrupted jobs can show partial results. Check the final state before interpreting results. The independent 10,000-entry directory preview does not cap MFT scoring.
 
-To reproduce the image integration test, obtain [Fox-IT’s Dissect NTFS test fixture](https://github.com/fox-it/dissect.ntfs/blob/main/tests/_data/ntfs.bin.gz) as a binary file. After installing the test dependencies, run `python -m tests.verify_mft path/to/ntfs.bin.gz` from the repository root. The test verifies the fixture digest, constructs a partitioned DD and a single-segment E01, and compares HTTP results against direct metadata scoring. No personal disk image is included in the package.
+To reproduce the image integration test, obtain [Fox-IT’s Dissect NTFS test fixture](https://github.com/fox-it/dissect.ntfs/blob/main/tests/_data/ntfs.bin.gz) as a binary file. After installing the test dependencies, run `python -m tests.verify_mft path/to/ntfs.bin.gz` from the repository root. The test verifies the fixture digest, constructs a partitioned DD and both single- and two-segment E01 images, and compares HTTP results against direct metadata scoring. No personal disk image is included in the package.
 
 ## Run locally on Windows
 
@@ -50,3 +50,9 @@ For a public-data demonstration, upload samples/lanl-auth.csv in a separate inve
 
 Four training hours, one validation hour and one held-out hour produced 101,894, 24,560 and 25,051 source windows respectively. The model flagged 251 held-out windows at the validation score's 99th percentile. A five-failure rule flagged 37. The public slice lacks reviewed labels, so these counts measure alert workload. The controlled demo contains one routine window and one simulated burst.
 
+
+## Windows memory analysis
+
+Open a case and choose Memory. Place a Windows RAM capture in Downloads or set EVIDRA_MEMORY_DIR before starting the server. Choose windows.info first, then windows.pslist or windows.netscan. A DD disk image is not a RAM capture. Offline analysis requires matching cached symbols. Optional online lookup allows Volatility to fetch missing symbols. See https://volatility3.readthedocs.io/en/latest/getting-started-windows-tutorial.html
+
+Use a single worker. Runs have a 15 minute plugin timeout and 16 MiB JSON result limit. Successful results are stored in the case database and can be exported as JSON. Protect this database and exports as sensitive evidence. SHA-256 covers the selected file only. Memory results are separate from the NTFS model and PDF. Run python -m tests.verify_layout_memory with Chrome and the test dependencies installed for responsive layout, CLI and negative capture tests.
