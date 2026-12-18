@@ -34,7 +34,7 @@ try {
         }
         if (!$ready) {
             try {
-                $null = Invoke-WebRequest 'http://127.0.0.1:8000/openapi.json' -UseBasicParsing -TimeoutSec 3
+                $null = Invoke-WebRequest 'http://127.0.0.1:8000/health' -UseBasicParsing -TimeoutSec 3
             } catch {
                 if ([DateTime]::UtcNow -gt $deadline) { throw }
                 Start-Sleep -Milliseconds 500

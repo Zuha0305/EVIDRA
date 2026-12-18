@@ -144,6 +144,9 @@ def case_review(cid:int):
     if not rows:
         raise HTTPException(422,"No scored records")
     try:
-        return dict(review=local_review.generate(stats,rows),ids=[r["id"] for r in rows])
+        result = local_review.generate(stats,rows)
+        source = "Qwen selected this record and suggested the next check."
     except (OSError,local_review.HTTPException,ValueError,KeyError,TypeError,AttributeError):
-        raise HTTPException(503,"Local review unavailable")
+        result = local_review.describe(stats, rows[0], local_review.CHECKS[0])
+        source = "Qwen unavailable. Showing an automatic summary of the highest-scoring record."
+    return dict(**result, source=source, ids=[r["id"] for r in rows])

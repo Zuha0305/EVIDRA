@@ -4,6 +4,32 @@ from http.client import HTTPConnection, HTTPException
 
 MODEL = "qwen3:4b"
 
+CHECKS = [
+    "Compare the recorded time with the file's entry in the Master File Table and the NTFS change journal.",
+    "Check the original file record to confirm its size and whether it is still allocated.",
+    "Compare paths and evidence hashes to see whether multiple records describe the same activity."
+]
+
+
+def describe(stats, row, check):
+    flagged = stats["flags"]
+    label = "Possibly suspicious" if flagged else "No unusual activity detected"
+    overview = f'The scan flagged {flagged} of {stats["n"]} records for review.'
+    if not flagged:
+        overview += " Activity below the threshold can still be relevant."
+    actions = {"M": "content modification", "A": "access", "C": "metadata change", "B": "creation"}
+    activity = ", ".join(name for key, name in actions.items() if key in row["macb"])
+    name = row["path"].replace("/", "\\").split("\\")[-1]
+    when = f' at {row["stamp"]}' if row["stamp"] else " with no recorded time"
+    detail = f'Record #{row["id"]} shows {activity or "file activity"} for {name}{when}.'
+    if name.lower() in {"$usnjrnl", "$usnjrnl:$j"}:
+        detail += " Windows updates this journal during routine file changes. This entry alone cannot identify which file changed."
+        check = "Look for nearby change journal entries that identify the affected files. " + check
+    elif flagged:
+        detail += " The pattern is unusual compared with the training data. It does not establish malicious intent."
+    return dict(label=label, overview=overview, detail=detail, check=check, selected=row["id"],
+                review=f"{label}. {overview} {detail} {check}")
+
 
 def generate(stats, rows):
     data = dict(total=stats["n"], flagged=stats["flags"], top=[])
@@ -11,11 +37,7 @@ def generate(stats, rows):
         data["top"].append(dict(id=row["id"], time=row["stamp"], bytes=row["size"],
                                 activity=row["macb"], score=round(row["score"], 5),
                                 flagged=bool(row["flag"])))
-    checks = [
-        "Compare these timestamps with the original MFT entry and journal, if available.",
-        "Verify the file size and allocation state against the original MFT entry.",
-        "Check the source paths and evidence hashes for duplicate observations."
-    ]
+    checks = CHECKS
     data["checks"] = checks
     payload = dict(model=MODEL, stream=False, think=False,
                    options=dict(temperature=0, num_predict=256, num_ctx=4096),
@@ -40,9 +62,6 @@ def generate(stats, rows):
         row = next((r for r in rows if r["id"] == choice["record"]), None)
         if not row or choice["check"] not in checks:
             raise ValueError
-        return (f'{stats["flags"]} of {stats["n"]} observations flagged. '
-                f'Qwen selected record #{row["id"]} from {len(rows)} candidates '
-                f'({row["macb"]}, {row["stamp"] or "unknown time"}, '
-                f'score {row["score"]:.4f}). Suggested check — {choice["check"]}')
+        return describe(stats, row, choice["check"])
     finally:
         client.close()
